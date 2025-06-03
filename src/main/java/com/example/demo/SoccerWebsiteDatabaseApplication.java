@@ -10,4 +10,8 @@ public class SoccerWebsiteDatabaseApplication {
 		SpringApplication.run(SoccerWebsiteDatabaseApplication.class, args);
 	}
 
+	public String index(){
+		return "index.html";
+	}
+
 }
