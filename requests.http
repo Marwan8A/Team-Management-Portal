@@ -1,5 +1,33 @@
-### GET request to example server
-GET https://examples.http-client.intellij.net/get
-    ?generated-in=IntelliJ IDEA
+GET http://localhost:8080
+
+###
+
+GET http://localhost:8080/data
+
+###
+
+POST http://localhost:8080/data
+Content-Type: application/json
+
+{
+  "firstName": "Lionel",
+  "lastName": "Messi",
+  "team": "Barcelona",
+  "position": "RW",
+  "age": 100
+}
+
+###
+
+DELETE http://localhost:8080/data/1
+
+
+###
+PATCH http://localhost:8080/data/2
+Content-Type: application/json
+
+{
+  "firstName": "Marwan"
+}
 
 ###

@@ -30,4 +30,15 @@ public class SoccerPlayerController {
         soccerPlayerService.insertSoccerPlayer(soccerPlayer);
     }
 
+    @DeleteMapping("{id}")
+    public void deleteSoccerPlayer(@PathVariable Integer id) {
+        soccerPlayerService.removeSoccerPlayer(id);
+    }
+
+    @PatchMapping("{id}")
+    public void updateSoccerPlayer(@PathVariable Integer id, @RequestBody SoccerPlayer soccerPlayer){
+        soccerPlayerService.updateSoccerPlayer(id, soccerPlayer);
+
+    }
+
 }
