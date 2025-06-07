@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("data")
+@RequestMapping("/api/data")
 public class SoccerPlayerController {
 
     private final SoccerPlayerService soccerPlayerService;
@@ -20,7 +20,7 @@ public class SoccerPlayerController {
         return soccerPlayerService.getAllSoccerPlayers();
     }
 
-    @GetMapping("{id}")
+    @GetMapping("/{id}")
     public SoccerPlayer getSoccerPlayerById(@PathVariable Integer id) {
         return soccerPlayerService.getSoccerPlayerById(id);
     }

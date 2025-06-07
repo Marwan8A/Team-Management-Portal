@@ -2,11 +2,11 @@ GET http://localhost:8080
 
 ###
 
-GET http://localhost:8080/data
+GET http://localhost:8080/api/data
 
 ###
 
-POST http://localhost:8080/data
+POST http://localhost:8080/api/data
 Content-Type: application/json
 
 {
@@ -14,16 +14,16 @@ Content-Type: application/json
   "lastName": "Messi",
   "team": "Barcelona",
   "position": "RW",
-  "age": 100
+  "age": 35
 }
 
 ###
 
-DELETE http://localhost:8080/data/1
+DELETE http://localhost:8080/api/data/1
 
 
 ###
-PATCH http://localhost:8080/data/2
+PATCH http://localhost:8080/api/data/2
 Content-Type: application/json
 
 {

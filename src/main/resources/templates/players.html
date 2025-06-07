@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html 
+        xmlns: xmlns:th="https://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>All Soccer Players</title>
+</head>
+<body>
+<h1>Soccer Players</h1>
+<table border = "1">
+
+    <tr>
+        <th> ID </th>
+        <th> First Name </th>
+        <th> Last Name </th>
+        <th> Team </th>
+        <th> Position </th>
+        <th> Age </th>
+
+    </tr>
+
+
+    <tr th:each="player : ${players}">
+        <td th:text= "${player.id}"></td>
+        <td th:text= "${player.firstName}"></td>
+        <td th:text= "${player.lastName}"></td>
+        <td th:text= "${player.team}"></td>
+        <td th:text= "${player.position}"></td>
+        <td th:text= "${player.age}"></td>
+
+    </tr>
+
+</table>
+</body>
+</html>
