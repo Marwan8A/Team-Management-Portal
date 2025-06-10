@@ -15,8 +15,10 @@ public class SoccerPlayer {
     @Column
     private String lastName;
 
-    @Column
-    private String team;
+
+    @ManyToOne
+    @JoinColumn(name = "team_id")
+    private Team team;
 
     @Column
     private String position;
@@ -24,7 +26,8 @@ public class SoccerPlayer {
     @Column
     private Integer age;
 
-    public SoccerPlayer(Long id, String firstName, String lastName, String team, String position, Integer age) {
+
+    public SoccerPlayer(Long id, String firstName, String lastName, Team team, String position, Integer age) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -61,13 +64,11 @@ public class SoccerPlayer {
         this.lastName = lastName;
     }
 
-    public String getTeam() {
+    public Team getTeam() {
         return team;
     }
 
-    public void setTeam(String team) {
-        this.team = team;
-    }
+    public void setTeam(Team team) {this.team = team;}
 
     public String getPosition() {
         return position;
@@ -84,10 +85,6 @@ public class SoccerPlayer {
     public void setAge(Integer age) {
         this.age = age;
     }
-
-
-
-
 
 
 }

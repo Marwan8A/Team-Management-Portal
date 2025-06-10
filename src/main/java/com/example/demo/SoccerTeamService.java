@@ -1,0 +1,32 @@
+package com.example.demo;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class SoccerTeamService {
+
+    @Autowired
+    private SoccerTeamRepository soccerTeamRepository;
+
+
+    public List<Team> getAllTeams() { return soccerTeamRepository.findAll(); }
+
+    public Team getTeamById(Integer id) {
+        return soccerTeamRepository.findById(id).orElseThrow(() -> new IllegalArgumentException(id + "not found"));
+    }
+
+
+    public void insertTeam(Team team) { soccerTeamRepository.save(team); }
+
+    public void removeTeam(Integer id) {soccerTeamRepository.deleteById(id); }
+
+    public void updateTeam(Integer id, Team updatedTeam) {
+        Team existingTeam = soccerTeamRepository.findById(id).orElseThrow(() -> new IllegalArgumentException(updatedTeam.getId() + "not found"));
+
+        if(updatedTeam.getName() != null){existingTeam.setName(updatedTeam.getName());}
+    }
+}
+

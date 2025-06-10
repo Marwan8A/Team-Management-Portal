@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/data")
+@RequestMapping("/players")
 public class SoccerPlayerController {
 
     private final SoccerPlayerService soccerPlayerService;
