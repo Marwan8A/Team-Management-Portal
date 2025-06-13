@@ -3,7 +3,7 @@ package com.example.demo;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
+@RestController
 @RequestMapping("/teams")
 public class SoccerTeamController {
 
@@ -29,15 +29,11 @@ public class SoccerTeamController {
         soccerTeamService.insertTeam(team);
     }
 
-    @DeleteMapping("{id}")
-    public void deleteTeam(@PathVariable Integer id) {
-        soccerTeamService.removeTeam(id);
-    }
+    @DeleteMapping("/{id}")
+    public void deleteTeam(@PathVariable Integer id) {soccerTeamService.removeTeam(id);}
 
-    @PatchMapping({"{id}"})
-    public void updateTeam(@PathVariable Integer id, @RequestBody Team team) {
-        soccerTeamService.updateTeam(id, team);
-    }
+    @PatchMapping("/{id}")
+    public void updateTeam(@PathVariable Integer id, @RequestBody Team team) {soccerTeamService.updateTeam(id, team);}
 
 
 }

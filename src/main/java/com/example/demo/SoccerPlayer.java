@@ -1,5 +1,7 @@
+
 package com.example.demo;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
 @Entity
@@ -18,6 +20,7 @@ public class SoccerPlayer {
 
     @ManyToOne
     @JoinColumn(name = "team_id")
+    @JsonBackReference
     private Team team;
 
     @Column
@@ -85,6 +88,5 @@ public class SoccerPlayer {
     public void setAge(Integer age) {
         this.age = age;
     }
-
 
 }

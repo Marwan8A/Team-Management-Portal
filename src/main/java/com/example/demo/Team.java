@@ -1,5 +1,6 @@
 package com.example.demo;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -10,13 +11,14 @@ public class Team {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
     private String name;
 
     @OneToMany(mappedBy = "team", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
     private List<SoccerPlayer> players = new ArrayList<>();
 
-    public Team(Integer id, String name) {
+    public Team(Long id, String name) {
         this.id = id;
         this.name = name;
     }
@@ -27,20 +29,11 @@ public class Team {
 
 
 
-
-
-
-
-
-
-
-
-
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -51,4 +44,13 @@ public class Team {
     public void setName(String name) {
         this.name = name;
     }
+
+    public List<SoccerPlayer> getPlayers() {
+        return players;
+    }
+
+    public void setPlayers(List<SoccerPlayer> players) {
+        this.players = players;
+    }
+
 }

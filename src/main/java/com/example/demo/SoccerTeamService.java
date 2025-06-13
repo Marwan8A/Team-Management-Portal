@@ -8,9 +8,11 @@ import java.util.List;
 @Service
 public class SoccerTeamService {
 
-    @Autowired
     private SoccerTeamRepository soccerTeamRepository;
 
+    public SoccerTeamService(SoccerTeamRepository soccerTeamRepository) {
+        this.soccerTeamRepository = soccerTeamRepository;
+    }
 
     public List<Team> getAllTeams() { return soccerTeamRepository.findAll(); }
 
@@ -26,7 +28,10 @@ public class SoccerTeamService {
     public void updateTeam(Integer id, Team updatedTeam) {
         Team existingTeam = soccerTeamRepository.findById(id).orElseThrow(() -> new IllegalArgumentException(updatedTeam.getId() + "not found"));
 
-        if(updatedTeam.getName() != null){existingTeam.setName(updatedTeam.getName());}
+        if(updatedTeam.getName() != null) {
+            existingTeam.setName(updatedTeam.getName());
+        }
+        soccerTeamRepository.save(existingTeam);
     }
 }
 

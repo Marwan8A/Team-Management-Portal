@@ -2,32 +2,56 @@ GET http://localhost:8080
 
 ###
 
-GET http://localhost:8080/api/data
+GET http://localhost:8080/players
 
 ###
 
-POST http://localhost:8080/api/data
+GET http://localhost:8080/teams
+
+###
+
+POST http://localhost:8080/players
 Content-Type: application/json
 
 {
   "firstName": "Lionel",
   "lastName": "Messi",
-  "team": "Barcelona",
   "position": "RW",
-  "age": 35
+  "age": 35,
+  "team": {
+    "id": 1,
+    "name": "Barcelona"
+  }
 }
 
 ###
 
-DELETE http://localhost:8080/api/data/1
+POST http://localhost:8080/teams
+Content-Type: application/json
+
+{
+  "name": "FC Barcelona"
+}
 
 
 ###
-PATCH http://localhost:8080/api/data/2
+DELETE http://localhost:8080/players/1
+
+###
+DELETE http://localhost:8080/teams/1
+
+###
+PATCH http://localhost:8080/players/1
 Content-Type: application/json
 
 {
   "firstName": "Marwan"
 }
+###
+PATCH http://localhost:8080/teams/1
+Content-Type: application/json
 
+{
+  "name": "Brazil"
+}
 ###
