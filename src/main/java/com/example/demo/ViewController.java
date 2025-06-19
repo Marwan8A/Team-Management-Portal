@@ -4,6 +4,7 @@ package com.example.demo;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 @Controller
 public class ViewController {
@@ -17,15 +18,35 @@ public class ViewController {
     }
 
     @GetMapping("/players/view")
-    public String viewPlayers(Model model) {
+    public String viewPlayers(Model model) { //Views all players
         model.addAttribute("players", soccerPlayerService.getAllSoccerPlayers());
         return "players"; //calls main->resources->templates->players.html
     }
 
     @GetMapping("/teams/view")
-    public String viewTeams(Model model) {
+    public String viewTeams(Model model) { //Views all teams
         model.addAttribute("teams", soccerTeamService.getAllTeams());
         return "teams"; //calls main->resources->templates->teams.html
+    }
+
+    @GetMapping("/teams/view/{id}")
+    public String viewTeam(@PathVariable int id, Model model) { //Views a specific team
+        model.addAttribute("team", soccerTeamService.getTeamById(id));
+        return "team"; // calls main->resources->templates->team.html
+    }
+
+    @GetMapping("/players/view/{id}")
+    public String viewPlayer(@PathVariable int id, Model model){ //Views a specific player
+        SoccerPlayer player = soccerPlayerService.getSoccerPlayerById(id);
+        if (player == null) {
+            throw new IllegalArgumentException("Player with id " + id + " not found");
+        }
+        model.addAttribute("player", player);
+        return "player";
+
+
+        //model.addAttribute("player", soccerPlayerService.getSoccerPlayerById(id));
+        //return "player"; //calls main->resources->templates->player.html
     }
 
 }

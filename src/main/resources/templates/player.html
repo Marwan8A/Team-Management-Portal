@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Player: ' + ${player.firstName} + ' ' + ${player.lastName}">Player Profile</title>
+</head>
+<body>
+
+<h1 th:text="${player.firstName} + ' ' + ${player.lastName}">Player Name</h1>
+
+<p><strong>Team:</strong> <span th:text="${player.team.name}">Team Name</span></p>
+<p><strong>Position:</strong> <span th:text="${player.position}">Position</span></p>
+<p><strong>Age:</strong> <span th:text="${player.age}">Age</span></p>
+
+<a href="/teams/view" th:href="@{'/teams/view/' + ${player.team.id}}">Back to Team</a>
+
+</body>
+</html>

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html
-        xmlns: xmlns:th="https://www.thymeleaf.org" lang="en">
+        xmlns:th="https://www.thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
     <title>All Teams</title>
@@ -17,18 +17,23 @@
 
 
     <tr th:each="team : ${teams}">
-        <td th:text= "${team.id}"></td>
-        <td th:text= "${team.name}"></td>
+        <td th:text="${team.id}"></td>
+        <td>
+            <a th:href="@{'/teams/view/' + ${team.id}}"
+               th:text="${team.name}"></a>
+        </td>
         <td>
             <ul>
                 <li th:each="player : ${team.players}"
                     th:text="${player.firstName + ' ' + player.lastName}">
-                    Player Name
                 </li>
             </ul>
         </td>
     </tr>
 
 </table>
+
+
+<b> <a href="/">Main Menu</a> </b>
 </body>
 </html>

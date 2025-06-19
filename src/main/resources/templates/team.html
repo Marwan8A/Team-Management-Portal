@@ -1,0 +1,27 @@
+<!Doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" >
+
+<head>
+    <title th:text=" 'Team:'  + ${team.name}"> Team Page </title>
+
+</head>
+
+<body>
+
+    <h1 th:text="${team.name}"> </h1>
+    <h2>Players</h2>
+
+    <ul>
+
+        <li th:each="player: ${team.players}">
+            <a th:href = "@{'/players/view/' + ${player.id}}"
+            th:text = "${player.firstName + ' ' + player.lastName}"></a>
+
+        </li>
+
+    </ul>
+
+    <b> <a href="/teams/view">View All Teams</a> </b>
+
+</body>
+</html>
