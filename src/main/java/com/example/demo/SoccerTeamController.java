@@ -36,4 +36,5 @@ public class SoccerTeamController {
     public void updateTeam(@PathVariable Integer id, @RequestBody Team team) {soccerTeamService.updateTeam(id, team);}
 
 
+
 }

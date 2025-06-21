@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create New Team</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 400px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        form {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button.cancel {
+            background-color: #f44336;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Create New Team</h2>
+
+<form action="/teams/create" method="post">
+    <label for="name">Team Name:</label>
+    <input type="text" id="name" name="name" required>
+
+    <div style="margin-top: 15px;">
+        <button type="submit">Create Team</button>
+        <button type="button" class="cancel" onclick="window.location.href='/teams/view'">Cancel</button>
+    </div>
+</form>
+
+</body>
+</html>

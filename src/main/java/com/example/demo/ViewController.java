@@ -4,7 +4,9 @@ package com.example.demo;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @Controller
 public class ViewController {
@@ -44,9 +46,33 @@ public class ViewController {
         model.addAttribute("player", player);
         return "player";
 
-
-        //model.addAttribute("player", soccerPlayerService.getSoccerPlayerById(id));
-        //return "player"; //calls main->resources->templates->player.html
     }
+
+
+    @GetMapping("/teams/create")
+    public String showCreateTeamForm(Model model) {
+        model.addAttribute("newteam", new Team());
+        return "create-team"; //separate template for the form.
+    }
+
+    @PostMapping("/teams/create")
+    public String createTeam(@ModelAttribute Team newteam) {
+        soccerTeamService.insertTeam(newteam);
+        return "redirect:/teams/view";
+    }
+
+    @GetMapping("/players/create")
+    public String showCreatePlayerForm(Model model) {
+        model.addAttribute("newPlayer", new SoccerPlayer());
+        model.addAttribute("allTeams", soccerTeamService.getAllTeams());
+        return "create-player"; //separate template for the form.
+    }
+
+    @PostMapping("/players/create")
+    public String createPlayer(@ModelAttribute SoccerPlayer newplayer) {
+        soccerPlayerService.insertSoccerPlayer(newplayer);
+        return "redirect:/players/view";
+    }
+
 
 }
