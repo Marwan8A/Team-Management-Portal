@@ -13,14 +13,16 @@ public class SoccerPlayerService {
         this.soccerPlayerRepository = soccerPlayerRepository;
     }
 
-    public List<SoccerPlayer> getAllSoccerPlayers() {return soccerPlayerRepository.findAll();}
+    public List<SoccerPlayer> getAllSoccerPlayers() {
+        return soccerPlayerRepository.findAll();
+    }
 
     public void insertSoccerPlayer(SoccerPlayer soccerPlayer) {
         soccerPlayerRepository.save(soccerPlayer);
     }
 
     public void removeSoccerPlayer(Integer id) {
-        if(!soccerPlayerRepository.existsById(id)){
+        if (!soccerPlayerRepository.existsById(id)) {
             throw new IllegalArgumentException("Soccer player with id " + id + " does not exist");
         }
         soccerPlayerRepository.deleteById(id);
@@ -36,12 +38,26 @@ public class SoccerPlayerService {
 
         SoccerPlayer existingSoccerPlayer = soccerPlayerRepository.findById(id).orElseThrow(() -> new IllegalArgumentException(updatedSoccerPlayer.getId() + "not found"));
 
-        if(updatedSoccerPlayer.getFirstName() != null){ existingSoccerPlayer.setFirstName(updatedSoccerPlayer.getFirstName()); }
-        if(updatedSoccerPlayer.getLastName() != null){ existingSoccerPlayer.setLastName(updatedSoccerPlayer.getLastName()); }
-        if(updatedSoccerPlayer.getTeam() != null){ existingSoccerPlayer.setTeam(updatedSoccerPlayer.getTeam()); }
-        if(updatedSoccerPlayer.getPosition() != null){ existingSoccerPlayer.setPosition(updatedSoccerPlayer.getPosition()); }
-        if(updatedSoccerPlayer.getAge() != null){ existingSoccerPlayer.setAge(updatedSoccerPlayer.getAge()); }
+        if (updatedSoccerPlayer.getFirstName() != null) {
+            existingSoccerPlayer.setFirstName(updatedSoccerPlayer.getFirstName());
+        }
+        if (updatedSoccerPlayer.getLastName() != null) {
+            existingSoccerPlayer.setLastName(updatedSoccerPlayer.getLastName());
+        }
+        if (updatedSoccerPlayer.getTeam() != null) {
+            existingSoccerPlayer.setTeam(updatedSoccerPlayer.getTeam());
+        }
+        if (updatedSoccerPlayer.getPosition() != null) {
+            existingSoccerPlayer.setPosition(updatedSoccerPlayer.getPosition());
+        }
+        if (updatedSoccerPlayer.getAge() != null) {
+            existingSoccerPlayer.setAge(updatedSoccerPlayer.getAge());
+        }
 
         soccerPlayerRepository.save(existingSoccerPlayer);
+    }
+
+    public List<SoccerPlayer> getPlayersByTeamId(Integer teamId) {
+        return soccerPlayerRepository.findByTeamId(teamId);
     }
 }

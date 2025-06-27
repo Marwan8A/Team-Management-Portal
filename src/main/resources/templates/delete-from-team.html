@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete From Team</title>
+</head>
+<body>
+
+
+<h1 th:text="${'Delete From ' + team.name}"></h1>
+
+
+
+
+<form th:action="@{/team/delete/{id}(id=${team.id})}" method="post">
+    <label for="playerId">Choose player to delete</label>
+    <select name="playerId" id="playerId" required>
+        <option value="">-- Select Player --</option>
+        <option th:each="player : ${players}"
+                th:value="${player.id}"
+                th:text="${player.firstName + ' ' + player.lastName}">
+        </option>
+    </select>
+
+    <div style="margin-top: 15px;">
+        <button type="submit">Delete</button>
+        <button type="button" th:onclick="'window.location.href=\'/teams/view/' + ${team.id} + '\';'">Cancel</button>
+    </div>
+</form>
+
+</body>
+</html>

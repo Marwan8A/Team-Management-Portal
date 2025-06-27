@@ -3,10 +3,7 @@ package com.example.demo;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 public class ViewController {
@@ -72,6 +69,45 @@ public class ViewController {
     public String createPlayer(@ModelAttribute SoccerPlayer newplayer) {
         soccerPlayerService.insertSoccerPlayer(newplayer);
         return "redirect:/players/view";
+    }
+
+
+    @GetMapping("/teams/delete")
+    public String showDeleteTeamsForm(Model model) {
+        model.addAttribute("allTeams", soccerTeamService.getAllTeams());
+        return "delete-team";
+    }
+
+    @PostMapping("/teams/delete")
+    public String deleteTeam(@RequestParam("teamId") Integer id) {
+        soccerTeamService.removeTeam(id);
+        return "redirect:/teams/view";
+    }
+
+    @GetMapping("/players/delete")
+    public String showDeletePlayerForm(Model model) {
+        model.addAttribute("allPlayers", soccerPlayerService.getAllSoccerPlayers());
+        return "delete-player";
+    }
+
+    @PostMapping("/players/delete")
+    public String deletePlayer(@RequestParam("playerId") Integer id) {
+        soccerPlayerService.removeSoccerPlayer(id);
+        return "redirect:/players/view";
+    }
+
+
+    @GetMapping("team/delete/{id}")
+    public String showDeleteFromTeamForm(@PathVariable Integer id, Model model) {
+        model.addAttribute("players", soccerPlayerService.getPlayersByTeamId(id));
+        model.addAttribute("team", soccerTeamService.getTeamById(id));
+        return "delete-from-team";
+    }
+
+    @PostMapping("team/delete/{id}")
+    public String deleteFromTeam(@PathVariable Integer id, @RequestParam("playerId") Integer playerId) {
+        soccerPlayerService.removeSoccerPlayer(playerId);
+        return "redirect:/teams/view/" + id;
     }
 
 
