@@ -3,12 +3,11 @@
 
 <head>
     <title th:text=" 'Team:'  + ${team.name}"> Team Page </title>
+    <link rel="stylesheet" href="/styles.css">
 
 </head>
 
 <body>
-
-
 
     <h1 th:text="${team.name}"> </h1>
 
@@ -21,8 +20,8 @@
     <ul>
 
         <li th:each="player: ${team.players}">
-            <a th:href = "@{'/players/view/' + ${player.id}}"
-            th:text = "${player.firstName + ' ' + player.lastName}"></a>
+            <a class="player-link" th:href="@{'/players/view/' + ${player.id}}"
+               th:text="${player.firstName + ' ' + player.lastName}"></a>
 
         </li>
 

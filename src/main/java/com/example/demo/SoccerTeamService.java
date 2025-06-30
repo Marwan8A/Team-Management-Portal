@@ -1,5 +1,7 @@
 package com.example.demo;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -32,6 +34,21 @@ public class SoccerTeamService {
             existingTeam.setName(updatedTeam.getName());
         }
         soccerTeamRepository.save(existingTeam);
+    }
+
+
+    public Team getUnspecifiedTeam() {
+        return soccerTeamRepository.findByName("Unspecified")
+                .orElseThrow(() -> new IllegalStateException("Default 'Unspecified' team not found"));
+    }
+
+    @PostConstruct
+    public void ensureUnspecifiedTeamExists() {
+        if(soccerTeamRepository.findByName("Unspecified").isEmpty()) {
+            Team team = new Team();
+            team.setName("Unspecified");
+            soccerTeamRepository.save(team);
+        }
     }
 
 

@@ -6,11 +6,13 @@ import java.util.List;
 @Service
 public class SoccerPlayerService {
 
+    private final SoccerTeamService soccerTeamService;
     private SoccerPlayerRepository soccerPlayerRepository;
 
 
-    public SoccerPlayerService(SoccerPlayerRepository soccerPlayerRepository) {
+    public SoccerPlayerService(SoccerPlayerRepository soccerPlayerRepository, SoccerTeamService soccerTeamService) {
         this.soccerPlayerRepository = soccerPlayerRepository;
+        this.soccerTeamService = soccerTeamService;
     }
 
     public List<SoccerPlayer> getAllSoccerPlayers() {
@@ -18,6 +20,11 @@ public class SoccerPlayerService {
     }
 
     public void insertSoccerPlayer(SoccerPlayer soccerPlayer) {
+
+        if(soccerPlayer.getTeam() == null){
+            soccerPlayer.setTeam(soccerTeamService.getUnspecifiedTeam());
+        }
+
         soccerPlayerRepository.save(soccerPlayer);
     }
 
