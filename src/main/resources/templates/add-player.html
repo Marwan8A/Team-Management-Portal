@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Player</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<h2 th:text="${'Add player to ' + team.name}"></h2>
+
+<form th:action="@{'/team/add/' + ${team.id}}" method="post"
+      th:if="${#lists.isEmpty(allPlayers) == false}">
+
+    <label for="playerId">Choose player to add</label>
+
+    <select name="playerId" id="playerId" required>
+        <option value="">-- Select Player --</option>
+        <option th:each="player : ${allPlayers}"
+                th:value="${player.id}"
+                th:text="${player.firstName + ' ' + player.lastName}">
+        </option>
+    </select>
+
+    <div style="margin-top: 15px;">
+        <button type="submit">Add</button>
+        <button type="button"
+                th:onclick="'window.location.href=\'/teams/view/' + ${team.id} + '\';'">
+            Cancel
+        </button>
+    </div>
+</form>
+</body>
+</html>

@@ -2,6 +2,7 @@ package com.example.demo;
 
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 @Service
 public class SoccerPlayerService {
@@ -66,5 +67,17 @@ public class SoccerPlayerService {
 
     public List<SoccerPlayer> getPlayersByTeamId(Integer teamId) {
         return soccerPlayerRepository.findByTeamId(teamId);
+    }
+
+    public List<SoccerPlayer> getPlayersnotInTeam(Team team) {
+        List<SoccerPlayer> allPlayers = getAllSoccerPlayers();
+        List<SoccerPlayer> notInTeam = new ArrayList<>();
+
+        for(SoccerPlayer player: allPlayers){
+            if(!player.getTeam().equals(team)){
+                notInTeam.add(player);
+            }
+        }
+        return notInTeam;
     }
 }

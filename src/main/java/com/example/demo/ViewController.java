@@ -5,6 +5,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Controller
 public class ViewController {
 
@@ -110,5 +112,26 @@ public class ViewController {
         return "redirect:/teams/view/" + id;
     }
 
+    @GetMapping("team/add/{id}")
+    public String showAddToTeamForm(@PathVariable Integer id, Model model) {
+        Team team = soccerTeamService.getTeamById(id);
+        List<SoccerPlayer> allPlayers = soccerPlayerService.getPlayersnotInTeam(team);
+
+        model.addAttribute("team", team);
+        model.addAttribute("allPlayers", allPlayers);
+        return "add-player";
+    }
+
+    @PostMapping("team/add/{id}")
+    public String addToTeam(@PathVariable Integer id, @RequestParam("playerId") Integer playerId) {
+        Team team = soccerTeamService.getTeamById(id);
+        SoccerPlayer player = soccerPlayerService.getSoccerPlayerById(playerId);
+
+        if(player != null && team != null) {
+            player.setTeam(team);
+            soccerPlayerService.insertSoccerPlayer(player);
+        }
+        return "redirect:/teams/view/" + id;
+    }
 
 }

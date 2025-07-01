@@ -11,6 +11,10 @@
 
     <h1 th:text="${team.name}"> </h1>
 
+    <button type="button" th:onclick="'window.location.href=\'/team/add/' + ${team.id} + '\';'">
+        Add Player
+    </button>
+
     <button type="button" th:onclick="'window.location.href=\'/team/delete/' + ${team.id} + '\';'">
         Delete Player
     </button>
