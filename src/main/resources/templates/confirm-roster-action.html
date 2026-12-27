@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${permanent ? 'Delete player' : 'Remove from team'})}">
+    <title>Confirm player action</title>
+</head>
+<body>
+<header th:replace="~{layout :: header('teams')}"></header>
+<main id="main" class="shell narrow">
+    <a class="back" th:href="@{/teams/view/{id}(id=${team.id})}">Back to roster</a>
+    <div class="form-panel">
+        <h1 th:text="${permanent ? 'Delete player' : 'Remove from team'}"></h1>
+        <p>
+            <strong th:text="${player.firstName + ' ' + player.lastName}"></strong>
+            <span th:text="${permanent ? 'will be permanently deleted from the player directory.' : 'will stay in the player directory and become unassigned.'}"></span>
+        </p>
+        <form class="stack" method="post"
+              th:action="@{/teams/view/{id}/players/{playerId}/{action}(id=${team.id},playerId=${player.id},action=${action})}">
+            <div class="actions">
+                <button type="submit" th:classappend="${permanent ? 'danger' : null}"
+                        th:text="${permanent ? 'Delete player' : 'Remove from team'}"></button>
+                <a class="button secondary" th:href="@{/teams/view/{id}(id=${team.id})}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

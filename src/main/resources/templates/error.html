@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Request error')}"><title>Request error</title></head>
+<body>
+<header th:replace="~{layout :: header('')}"></header>
+<main id="main" class="shell narrow">
+<div class="form-panel">
+    <h1 th:text="${status == 404 ? 'Page not found' : (status == 400 or status == 409 ? 'Check your request' : 'Something went wrong')}">Request error</h1>
+    <p th:if="${message != null and !#strings.isEmpty(message)}" th:text="${message}"></p>
+    <div class="actions"><a class="button" th:href="@{/}">Home</a>
+<a class="button secondary" th:href="@{/teams/view}">Teams</a>
+<a class="button secondary" th:href="@{/players/view}">Players</a></div>
+</div>
+</main>
+</body>
+</html>

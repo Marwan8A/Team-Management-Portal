@@ -2,12 +2,17 @@ package com.example.demo;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.HashMap;
+import java.util.stream.Collectors;
 
 @Entity
+@DynamicUpdate
 public class Team {
 
     @Id
@@ -15,7 +20,13 @@ public class Team {
     private Long id;
     private String name;
 
-    @OneToMany(mappedBy = "team", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Enumerated(EnumType.STRING)
+    private Formation lineupFormation;
+
+    @Column(length = 300)
+    private String lineupAssignments;
+
+    @OneToMany(mappedBy = "team", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JsonManagedReference
     private List<SoccerPlayer> players = new ArrayList<>();
 
@@ -48,12 +59,41 @@ public class Team {
         this.name = name;
     }
 
+    void removeFromLineup(Long playerId) {
+        Map<String, Long> assignments = savedAssignments();
+        if (assignments.values().removeIf(playerId::equals)) {
+            setLineup(savedFormation(), assignments);
+        }
+    }
+
     public List<SoccerPlayer> getPlayers() {
         return players;
     }
 
     public void setPlayers(List<SoccerPlayer> players) {
         this.players = players;
+    }
+
+    Formation savedFormation() {
+        return lineupFormation == null ? Formation.FOUR_THREE_THREE : lineupFormation;
+    }
+
+    Map<String, Long> savedAssignments() {
+        Map<String, Long> assignments = new HashMap<>();
+        if (lineupAssignments != null && !lineupAssignments.isEmpty()) {
+            for (String entry : lineupAssignments.split(",")) {
+                String[] parts = entry.split("=");
+                assignments.put(parts[0], Long.valueOf(parts[1]));
+            }
+        }
+        return assignments;
+    }
+
+    void setLineup(Formation formation, Map<String, Long> assignments) {
+        lineupFormation = formation;
+        lineupAssignments = assignments.entrySet().stream()
+                .map(entry -> entry.getKey() + "=" + entry.getValue())
+                .collect(Collectors.joining(","));
     }
 
     @Override

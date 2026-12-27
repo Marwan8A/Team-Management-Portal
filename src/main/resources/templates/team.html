@@ -1,37 +1,40 @@
-<!Doctype html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en" >
-
-<head>
-    <title th:text=" 'Team:'  + ${team.name}"> Team Page </title>
-    <link rel="stylesheet" href="/styles.css">
-
-</head>
-
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Team roster')}"><title>Team roster</title></head>
 <body>
-
-    <h1 th:text="${team.name}"> </h1>
-
-    <button type="button" th:onclick="'window.location.href=\'/team/add/' + ${team.id} + '\';'">
-        Add Player
-    </button>
-
-    <button type="button" th:onclick="'window.location.href=\'/team/delete/' + ${team.id} + '\';'">
-        Delete Player
-    </button>
-    <br>
-    <h2>Players</h2>
-
-    <ul>
-
-        <li th:each="player: ${team.players}">
-            <a class="player-link" th:href="@{'/players/view/' + ${player.id}}"
-               th:text="${player.firstName + ' ' + player.lastName}"></a>
-
-        </li>
-
-    </ul>
-
-    <b> <a href="/teams/view">View All Teams</a> </b>
-
+<header th:replace="~{layout :: header('teams')}"></header>
+<main id="main" class="shell ">
+<a class="back" th:href="@{/teams/view}">← Teams</a>
+<div class="page-heading">
+    <div><h1 th:text="${team.name}">Team</h1><p th:text="${team.name == 'Unspecified' ? 'Players without an assigned team.' : 'Manage your roster and starting lineup.'}"></p></div>
+    <div class="actions" th:unless="${team.name == 'Unspecified'}">
+        <a class="button secondary" th:href="@{/team/add/{id}(id=${team.id})}">Add player</a>
+        <a class="button" th:href="@{/teams/view/{id}/formation(id=${team.id})}">Build formation</a>
+    </div>
+</div>
+<div class="section-heading">
+    <h2>Roster <span class="count" th:text="${#lists.size(team.players)}"></span></h2>
+</div>
+<p class="empty" th:if="${#lists.isEmpty(team.players)}">No players on this roster.</p>
+<ul class="records" th:unless="${#lists.isEmpty(team.players)}">
+    <li class="record record-with-action" th:each="player : ${team.players}">
+        <a class="record-profile" th:href="@{/players/view/{id}(id=${player.id})}">
+            <span class="record-icon" aria-hidden="true">P</span>
+            <span><strong th:text="${player.firstName + ' ' + player.lastName}"></strong><small th:text="${player.position ?: 'Position unspecified'}"></small></span>
+        </a>
+        <details class="roster-actions">
+            <summary th:aria-label="${'Actions for ' + player.firstName + ' ' + player.lastName}" title="Player actions">
+                <span aria-hidden="true">&#9998;</span>
+            </summary>
+            <div class="roster-action-list">
+                <a th:unless="${team.name == 'Unspecified'}"
+                   th:href="@{/teams/view/{id}/players/{playerId}/remove(id=${team.id},playerId=${player.id})}">Remove from team</a>
+                <a class="destructive-link"
+                   th:href="@{/teams/view/{id}/players/{playerId}/delete(id=${team.id},playerId=${player.id})}">Delete player</a>
+            </div>
+        </details>
+    </li>
+</ul>
+</main>
 </body>
 </html>

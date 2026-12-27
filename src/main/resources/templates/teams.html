@@ -1,51 +1,21 @@
-<!DOCTYPE html>
-<html
-        xmlns:th="https://www.thymeleaf.org" lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>All Teams</title>
-    <link rel="stylesheet" th:href="@{/styles.css}">
-</head>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Teams')}"><title>Teams</title></head>
 <body>
-<h1>All Teams</h1>
-
-
-<button type="button" onclick="window.location.href='/teams/create'">
-    Create New Team
-</button>
-
-
-<button type="button" onclick="window.location.href='/teams/delete'">
-    Delete Team
-</button>
-
-
-<br>
-<br>
-
-<table border = "1">
-
-    <tr>
-        <th> ID </th>
-        <th> Name </th>
-        <th> Players </th>
-    </tr>
-
-
-    <tr th:each="team : ${teams}" th:if="${team.name != 'Unspecified'}">
-        <td th:text="${team.id}"></td>
-        <td>
-            <a th:href="@{'/teams/view/' + ${team.id}}" th:text="${team.name}"></a>
-        </td>
-        <td>
-            <ul>
-                <li th:each="player : ${team.players}" th:text="${player.firstName + ' ' + player.lastName}"></li>
-            </ul>
-        </td>
-    </tr>
-
-</table>
-<br>
-<b> <a href="/">Main Menu</a> </b>
+<header th:replace="~{layout :: header('teams')}"></header>
+<main id="main" class="shell ">
+<div class="page-heading"><div><h1>Teams</h1><p>Browse rosters and build starting lineups.</p></div><div class="actions"><a class="button secondary" th:href="@{/teams/delete}">Delete team</a>
+<a class="button" th:href="@{/teams/create}">New team</a></div></div>
+<p class="empty" th:if="${#lists.isEmpty(teams)}">No teams yet. Create a team to get started.</p>
+<ul class="records" th:unless="${#lists.isEmpty(teams)}">
+    <li th:each="team : ${teams}">
+        <a class="record" th:href="@{/teams/view/{id}(id=${team.id})}">
+            <span class="record-icon" aria-hidden="true">T</span>
+            <span><strong th:text="${team.name}"></strong><small th:text="${team.name == 'Unspecified' ? 'Unassigned players' : (#lists.size(team.players) == 1 ? '1 player' : #lists.size(team.players) + ' players')}"></small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+        </a>
+    </li>
+</ul>
+</main>
 </body>
 </html>

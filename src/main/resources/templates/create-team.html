@@ -1,53 +1,23 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Create New Team</title>
-    <link rel="stylesheet" href="/styles.css">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 400px;
-            margin: 20px auto;
-            padding: 20px;
-        }
-        form {
-            border: 1px solid #ddd;
-            padding: 20px;
-            border-radius: 5px;
-        }
-        input[type="text"] {
-            width: 100%;
-            padding: 8px;
-            margin: 8px 0;
-            box-sizing: border-box;
-        }
-        button {
-            background-color: #4CAF50;
-            color: white;
-            padding: 10px 15px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            margin-right: 10px;
-        }
-        button.cancel {
-            background-color: #f44336;
-        }
-    </style>
-</head>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('New team')}"><title>New team</title></head>
 <body>
+<header th:replace="~{layout :: header('teams')}"></header>
+<main id="main" class="shell narrow">
+<a class="back" th:href="@{/teams/view}">← Teams</a>
+<div class="form-panel">
+    <h1>New team</h1>
+    <p>Give the team a name to start building its roster.</p>
 
-<h2>Create New Team</h2>
-
-<form action="/teams/create" method="post">
-    <label for="name">Team Name:</label>
-    <input type="text" id="name" name="name" required>
-
-    <div style="margin-top: 15px;">
-        <button type="submit">Create Team</button>
-        <button type="button" class="cancel" onclick="window.location.href='/teams/view'">Cancel</button>
-    </div>
-</form>
-
+    <form class="stack" method="post" th:action="@{/teams/create}" th:object="${newteam}">
+        <label for="name">Team name</label>
+        <input id="name" th:field="*{name}" required maxlength="255"
+               th:attr="aria-invalid=${#fields.hasErrors('name') ? 'true' : null}" aria-describedby="team-name-error">
+        <p id="team-name-error" class="form-error" role="alert" th:errors="*{name}"></p>
+        <div class="actions"><button type="submit">Create team</button>
+<a class="button secondary" th:href="@{/teams/view}">Cancel</a></div>
+    </form>
+</div>
+</main>
 </body>
 </html>

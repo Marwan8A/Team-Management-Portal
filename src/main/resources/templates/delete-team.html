@@ -1,31 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Delete Team</title>
-    <link rel="stylesheet" href="/styles.css">
-</head>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Delete team')}"><title>Delete team</title></head>
 <body>
-
-<h2>Delete Team</h2>
-
-
-
-<form action="/teams/delete" method="post">
-    <label for="teamId">Choose team to delete</label>
-    <select name="teamId" id="teamId" required>
-        <option value="">-- Select Team --</option>
-        <option th:each="team : ${allTeams}"
-                th:value="${team.id}"
-                th:text="${team.name}">
-        </option>
-    </select>
-
-    <div style="margin-top: 15px;">
-        <button type="submit">Delete</button>
-        <button type="button" class="cancel" onclick="window.location.href='/teams/view'">Cancel</button>
-    </div>
-</form>
-
+<header th:replace="~{layout :: header('teams')}"></header>
+<main id="main" class="shell narrow">
+<a class="back" th:href="@{/teams/view}">← Teams</a>
+<div class="form-panel">
+    <h1>Delete team</h1>
+    <p>Players on the roster will become unassigned.</p>
+    <p class="empty" th:if="${#lists.isEmpty(allTeams.?[name != 'Unspecified'])}">No teams are available to delete.</p>
+    <form class="stack" method="post" th:action="@{/teams/delete}" th:unless="${#lists.isEmpty(allTeams.?[name != 'Unspecified'])}">
+        <label for="teamId">Team</label>
+        <select id="teamId" name="teamId" required>
+            <option value="">Choose team</option>
+            <option th:each="team : ${allTeams}" th:unless="${team.name == 'Unspecified'}"
+                    th:value="${team.id}" th:text="${team.name}"></option>
+        </select>
+        <div class="actions"><button type="submit" class="danger">Delete team</button>
+<a class="button secondary" th:href="@{/teams/view}">Cancel</a></div>
+    </form>
+</div>
+</main>
 </body>
 </html>

@@ -1,15 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Soccer Website Database</title>
-    <link rel="stylesheet" th:href="@{/styles.css}">
-</head>
-    <h1> Soccer Database Website</h1> <br>
-
-
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Home')}"><title>Home</title></head>
 <body>
-<p> <a href="/teams/view">View All Teams</a> </p>
-<p> <a href="/players/view">View All Soccer Players</a> </p>
+<header th:replace="~{layout :: header('')}"></header>
+<main id="main" class="shell ">
+<section class="welcome">
+    <h1>Team Management Portal</h1>
+    <p>Manage your soccer rosters and build starting lineups.</p>
+</section>
+<div class="home-grid">
+    <a class="home-card" th:href="@{/teams/view}">
+        <span class="record-icon" aria-hidden="true">T</span>
+        <h2>Teams</h2><p>Manage rosters and build formations.</p>
+        <span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="home-card" th:href="@{/players/view}">
+        <span class="record-icon" aria-hidden="true">P</span>
+        <h2>Players</h2><p>Browse player profiles and team assignments.</p>
+        <span class="arrow" aria-hidden="true">→</span>
+    </a>
+</div>
+</main>
 </body>
 </html>

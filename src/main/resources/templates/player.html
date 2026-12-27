@@ -1,19 +1,19 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title th:text="'Player: ' + ${player.firstName} + ' ' + ${player.lastName}">Player Profile</title>
-    <link rel="stylesheet" href="/styles.css">
-</head>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Player profile')}"><title>Player profile</title></head>
 <body>
-
-<h1 th:text="${player.firstName} + ' ' + ${player.lastName}">Player Name</h1>
-
-<p><strong>Team:</strong> <span th:text="${player.team.name}">Team Name</span></p>
-<p><strong>Position:</strong> <span th:text="${player.position}">Position</span></p>
-<p><strong>Age:</strong> <span th:text="${player.age}">Age</span></p>
-
-<a href="/teams/view" th:href="@{'/teams/view/' + ${player.team.id}}">Back to Team</a>
-
+<header th:replace="~{layout :: header('players')}"></header>
+<main id="main" class="shell ">
+<a class="back" th:href="@{/players/view}">← Players</a>
+<div class="page-heading"><h1 th:text="${player.firstName + ' ' + player.lastName}">Player</h1></div>
+<dl class="profile">
+    <div><dt>Position</dt><dd th:text="${player.position ?: 'Unspecified'}"></dd></div>
+    <div><dt>Age</dt><dd th:text="${player.age ?: 'Unspecified'}"></dd></div>
+    <div><dt>Team</dt>
+        <dd><a th:if="${player.team != null and player.team.name != 'Unspecified'}"
+               th:href="@{/teams/view/{id}(id=${player.team.id})}" th:text="${player.team.name}"></a>
+            <span th:if="${player.team == null or player.team.name == 'Unspecified'}">Unassigned</span></dd></div>
+</dl>
+</main>
 </body>
 </html>

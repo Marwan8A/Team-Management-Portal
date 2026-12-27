@@ -1,33 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Delete From Team</title>
-    <link rel="stylesheet" href="/styles.css">
-</head>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Remove from roster')}"><title>Remove from roster</title></head>
 <body>
-
-
-<h2 th:text="${'Delete From ' + team.name}"></h2>
-
-
-
-
-<form th:action="@{/team/delete/{id}(id=${team.id})}" method="post">
-    <label for="playerId">Choose player to delete</label>
-    <select name="playerId" id="playerId" required>
-        <option value="">-- Select Player --</option>
-        <option th:each="player : ${players}"
-                th:value="${player.id}"
-                th:text="${player.firstName + ' ' + player.lastName}">
-        </option>
-    </select>
-
-    <div style="margin-top: 15px;">
-        <button type="submit">Delete</button>
-        <button type="button" th:onclick="'window.location.href=\'/teams/view/' + ${team.id} + '\';'">Cancel</button>
-    </div>
-</form>
-
+<header th:replace="~{layout :: header('teams')}"></header>
+<main id="main" class="shell narrow">
+<a class="back" th:href="@{/teams/view/{id}(id=${team.id})}">← Roster</a>
+<div class="form-panel">
+    <h1>Remove from roster</h1>
+    <p>The player will become unassigned and stay in the player directory.</p>
+    <p class="empty" th:if="${#lists.isEmpty(players)}">There are no players to remove.</p>
+    <form class="stack" method="post" th:action="@{/team/delete/{id}(id=${team.id})}" th:unless="${#lists.isEmpty(players)}">
+        <label for="playerId">Player</label>
+        <select id="playerId" name="playerId" required>
+            <option value="">Choose player</option>
+            <option th:each="player : ${players}"
+                    th:value="${player.id}" th:text="${player.firstName + ' ' + player.lastName}"></option>
+        </select>
+        <div class="actions"><button type="submit">Remove from roster</button>
+<a class="button secondary" th:href="@{/teams/view/{id}(id=${team.id})}">Cancel</a></div>
+    </form>
+</div>
+</main>
 </body>
 </html>

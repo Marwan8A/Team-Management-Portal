@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title + ' · Team Management Portal'}">Team Management Portal</title>
+    <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+<body>
+<header class="site-header" th:fragment="header(active)">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="header-inner">
+        <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true"></span>Team Management Portal</a>
+        <nav aria-label="Main navigation">
+            <a th:href="@{/teams/view}" th:attr="aria-current=${active == 'teams' ? 'page' : null}">Teams</a>
+            <a th:href="@{/players/view}" th:attr="aria-current=${active == 'players' ? 'page' : null}">Players</a>
+        </nav>
+    </div>
+</header>
+</body>
+</html>

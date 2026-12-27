@@ -1,49 +1,25 @@
-<!DOCTYPE html>
-<html 
-        xmlns: xmlns:th="https://www.thymeleaf.org" lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>All Soccer Players</title>
-    <link rel="stylesheet" href="/styles.css">
-</head>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Players')}"><title>Players</title></head>
 <body>
-<h1>All Soccer Players</h1>
-
-<button type="button" onclick="window.location.href='/players/create'">
-    Create New Player
-</button>
-
-<button type="button" onclick="window.location.href='/players/delete'">
-    Delete Player
-</button>
-
-<br>
-<br>
-<table border = "1">
-
-    <tr>
-        <th> ID </th>
-        <th> First Name </th>
-        <th> Last Name </th>
-        <th> Team </th>
-        <th> Position </th>
-        <th> Age </th>
-
-    </tr>
-
-
-    <tr th:each="player : ${players}">
-        <td th:text= "${player.id}"></td>
-        <td th:text= "${player.firstName}"></td>
-        <td th:text= "${player.lastName}"></td>
-        <td th:text= "${player.team.getName()}"></td>
-        <td th:text= "${player.position}"></td>
-        <td th:text= "${player.age}"></td>
-
-    </tr>
-
-</table>
-<br>
-<b> <a href="/">Main Menu</a> </b>
+<header th:replace="~{layout :: header('players')}"></header>
+<main id="main" class="shell ">
+<div class="page-heading">
+    <div><h1>Players</h1><p>Browse profiles and manage your player directory.</p></div>
+    <a class="button" th:href="@{/players/create}">New player</a>
+</div>
+<p class="empty" th:if="${#lists.isEmpty(players)}">No players yet. Create a player to get started.</p>
+<ul class="records" th:unless="${#lists.isEmpty(players)}">
+    <li class="record record-with-action" th:each="player : ${players}">
+        <a class="record-profile" th:href="@{/players/view/{id}(id=${player.id})}">
+            <span class="record-icon" aria-hidden="true">P</span>
+            <span><strong th:text="${player.firstName + ' ' + player.lastName}"></strong><small th:text="${player.position ?: 'Position unspecified'}"></small></span>
+        </a>
+        <a class="button secondary record-delete"
+           th:href="@{/players/view/{id}/delete(id=${player.id})}"
+           th:attr="aria-label=${'Delete ' + player.firstName + ' ' + player.lastName}">Delete</a>
+    </li>
+</ul>
+</main>
 </body>
 </html>

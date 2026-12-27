@@ -1,32 +1,21 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Delete Player</title>
-  <link rel="stylesheet" href="/styles.css">
-</head>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Delete player')}"><title>Delete player</title></head>
 <body>
-
-<h2>Delete Player</h2>
-
-
-
-<form action="/players/delete" method="post">
-  <label for="playerId">Choose player to delete</label>
-  <select name="playerId" id="playerId" required>
-    <option value="">-- Select Player --</option>
-    <option th:each="player : ${allPlayers}"
-            th:value="${player.id}"
-            th:text="${player.firstName + ' ' + player.lastName}">
-
-    </option>
-  </select>
-
-  <div style="margin-top: 15px;">
-    <button type="submit">Delete</button>
-    <button type="button" class="cancel" onclick="window.location.href='/players/view'">Cancel</button>
-  </div>
-</form>
-
+<header th:replace="~{layout :: header('players')}"></header>
+<main id="main" class="shell narrow">
+<a class="back" th:href="@{/players/view}">← Players</a>
+<div class="form-panel">
+    <h1>Delete player</h1>
+    <p><strong th:text="${player.firstName + ' ' + player.lastName}"></strong> will be permanently deleted from the player directory.</p>
+    <form class="stack" method="post" th:action="@{/players/delete}">
+        <input type="hidden" name="playerId" th:value="${player.id}">
+        <div class="actions">
+            <button type="submit" class="danger">Delete player</button>
+            <a class="button secondary" th:href="@{/players/view}">Cancel</a>
+        </div>
+    </form>
+</div>
+</main>
 </body>
 </html>

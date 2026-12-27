@@ -2,55 +2,90 @@ package com.example.demo;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class SoccerTeamService {
+    private static final String UNASSIGNED = "Unspecified";
+    private final SoccerTeamRepository teams;
+    private final SoccerPlayerRepository players;
 
-    private SoccerTeamRepository soccerTeamRepository;
-
-    public SoccerTeamService(SoccerTeamRepository soccerTeamRepository) {
-        this.soccerTeamRepository = soccerTeamRepository;
+    public SoccerTeamService(SoccerTeamRepository teams, SoccerPlayerRepository players) {
+        this.teams = teams;
+        this.players = players;
     }
 
-    public List<Team> getAllTeams() { return soccerTeamRepository.findAll(); }
+    public List<Team> getAllTeams() {
+        return teams.findAll();
+    }
 
     public Team getTeamById(Integer id) {
-        return soccerTeamRepository.findById(id).orElseThrow(() -> new IllegalArgumentException(id + "not found"));
+        return teams.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Team not found."));
     }
 
+    public void insertTeam(Team team) {
+        team.setName(validateName(team.getName()));
+        teams.save(team);
+    }
 
-    public void insertTeam(Team team) { soccerTeamRepository.save(team); }
+    @Transactional
+    public void saveFormation(Integer teamId, Formation formation, Map<String, Long> assignments) {
+        Team team = getTeamById(teamId);
+        requireEditable(team);
+        team.setLineup(formation, assignments);
+    }
 
-    public void removeTeam(Integer id) {soccerTeamRepository.deleteById(id); }
+    @Transactional
+    public void removeTeam(Integer id) {
+        Team team = getTeamById(id);
+        requireEditable(team);
+        Team unassigned = getUnspecifiedTeam();
+        players.findByTeamId(id).forEach(player -> player.setTeam(unassigned));
+        teams.delete(team);
+    }
 
-    public void updateTeam(Integer id, Team updatedTeam) {
-        Team existingTeam = soccerTeamRepository.findById(id).orElseThrow(() -> new IllegalArgumentException(updatedTeam.getId() + "not found"));
-
-        if(updatedTeam.getName() != null) {
-            existingTeam.setName(updatedTeam.getName());
+    @Transactional
+    public void updateTeam(Integer id, Team changes) {
+        Team team = getTeamById(id);
+        requireEditable(team);
+        if (changes.getName() != null) {
+            team.setName(validateName(changes.getName()));
         }
-        soccerTeamRepository.save(existingTeam);
     }
 
+    private String validateName(String name) {
+        if (name == null || name.isBlank() || name.strip().length() > 255) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a team name of 1 to 255 characters.");
+        }
+        if (UNASSIGNED.equalsIgnoreCase(name.strip())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "That team name is reserved.");
+        }
+        return name.strip();
+    }
+
+    void requireEditable(Team team) {
+        if (UNASSIGNED.equals(team.getName())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "The unassigned roster is managed automatically.");
+        }
+    }
 
     public Team getUnspecifiedTeam() {
-        return soccerTeamRepository.findByName("Unspecified")
-                .orElseThrow(() -> new IllegalStateException("Default 'Unspecified' team not found"));
+        return teams.findByName(UNASSIGNED)
+                .orElseThrow(() -> new IllegalStateException("Unassigned roster not found."));
     }
 
     @PostConstruct
     public void ensureUnspecifiedTeamExists() {
-        if(soccerTeamRepository.findByName("Unspecified").isEmpty()) {
+        if (teams.findByName(UNASSIGNED).isEmpty()) {
             Team team = new Team();
-            team.setName("Unspecified");
-            soccerTeamRepository.save(team);
+            team.setName(UNASSIGNED);
+            teams.save(team);
         }
     }
-
-
 }
-
