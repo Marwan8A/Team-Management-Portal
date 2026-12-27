@@ -68,6 +68,7 @@ nav a:hover, nav a[aria-current] { background: var(--green-soft); color: var(--g
     text-decoration: none;
 }
 .record-profile:hover strong { text-decoration: underline; }
+.record-actions { flex-shrink: 0; }
 .record-delete { flex-shrink: 0; color: var(--danger); }
 .record-delete:hover { background: #fcebec; }
 .roster-actions { position: relative; }
@@ -190,4 +191,6 @@ dd { margin: 4px 0 0; font-weight: 650; overflow-wrap: anywhere; }
 @media (max-width: 480px) {
     .header-inner, .shell { width: calc(100% - 28px); }
     .header-inner { padding-block: 10px; }
+    .record-actions { gap: 4px; }
+    .record-actions .button { padding-inline: 8px; }
 }

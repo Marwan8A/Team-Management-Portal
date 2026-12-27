@@ -6,7 +6,7 @@
 <main id="main" class="shell ">
 <div class="page-heading">
     <div><h1>Players</h1><p>Browse profiles and manage your player directory.</p></div>
-    <a class="button" th:href="@{/players/create}">New player</a>
+    <a class="button" th:href="@{/players/create}">Create new player</a>
 </div>
 <p class="empty" th:if="${#lists.isEmpty(players)}">No players yet. Create a player to get started.</p>
 <ul class="records" th:unless="${#lists.isEmpty(players)}">
@@ -15,9 +15,12 @@
             <span class="record-icon" aria-hidden="true">P</span>
             <span><strong th:text="${player.firstName + ' ' + player.lastName}"></strong><small th:text="${player.position ?: 'Position unspecified'}"></small></span>
         </a>
-        <a class="button secondary record-delete"
-           th:href="@{/players/view/{id}/delete(id=${player.id})}"
-           th:attr="aria-label=${'Delete ' + player.firstName + ' ' + player.lastName}">Delete</a>
+        <div class="actions record-actions">
+            <a class="button secondary" th:href="@{/players/view/{id}/edit(id=${player.id})}"
+               th:attr="aria-label=${'Edit ' + player.firstName + ' ' + player.lastName}">Edit</a>
+            <a class="button secondary record-delete" th:href="@{/players/view/{id}/delete(id=${player.id})}"
+               th:attr="aria-label=${'Delete ' + player.firstName + ' ' + player.lastName}">Delete</a>
+        </div>
     </li>
 </ul>
 </main>

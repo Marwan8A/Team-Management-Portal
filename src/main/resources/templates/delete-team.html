@@ -7,17 +7,13 @@
 <a class="back" th:href="@{/teams/view}">← Teams</a>
 <div class="form-panel">
     <h1>Delete team</h1>
-    <p>Players on the roster will become unassigned.</p>
-    <p class="empty" th:if="${#lists.isEmpty(allTeams.?[name != 'Unspecified'])}">No teams are available to delete.</p>
-    <form class="stack" method="post" th:action="@{/teams/delete}" th:unless="${#lists.isEmpty(allTeams.?[name != 'Unspecified'])}">
-        <label for="teamId">Team</label>
-        <select id="teamId" name="teamId" required>
-            <option value="">Choose team</option>
-            <option th:each="team : ${allTeams}" th:unless="${team.name == 'Unspecified'}"
-                    th:value="${team.id}" th:text="${team.name}"></option>
-        </select>
-        <div class="actions"><button type="submit" class="danger">Delete team</button>
-<a class="button secondary" th:href="@{/teams/view}">Cancel</a></div>
+    <p><strong th:text="${team.name}"></strong> will be permanently deleted. Its players will become unassigned.</p>
+    <form class="stack" method="post" th:action="@{/teams/delete}">
+        <input type="hidden" name="teamId" th:value="${team.id}">
+        <div class="actions">
+            <button type="submit" class="danger">Delete team</button>
+            <a class="button secondary" th:href="@{/teams/view}">Cancel</a>
+        </div>
     </form>
 </div>
 </main>

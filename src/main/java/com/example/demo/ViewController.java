@@ -95,19 +95,36 @@ public class ViewController {
     }
 
 
-    @GetMapping("/teams/create")
-    public String showCreateTeamForm(Model model) {
-        model.addAttribute("newteam", new Team());
-        return "create-team"; //separate template for the form.
+    @GetMapping({"/teams/create", "/teams/view/{editId}/edit"})
+    public String showTeamForm(@PathVariable(required = false) Integer editId, Model model) {
+        Team team = editId == null ? new Team() : soccerTeamService.getTeamById(editId);
+        if (editId != null) {
+            soccerTeamService.requireEditable(team);
+        }
+        model.addAttribute("newteam", team);
+        model.addAttribute("editId", editId);
+        return "create-team";
     }
 
-    @PostMapping("/teams/create")
-    public String createTeam(@ModelAttribute("newteam") Team newteam, BindingResult binding) {
+    @PostMapping({"/teams/create", "/teams/view/{editId}/edit"})
+    public String saveTeam(@PathVariable(required = false) Integer editId,
+                           @ModelAttribute("newteam") Team newteam, BindingResult binding, Model model) {
+        if (editId != null) {
+            soccerTeamService.requireEditable(soccerTeamService.getTeamById(editId));
+        }
+        model.addAttribute("editId", editId);
+        if (newteam.getName() == null || newteam.getName().isBlank()) {
+            binding.rejectValue("name", "required", "Enter a team name.");
+        }
         if (binding.hasErrors()) {
             return "create-team";
         }
         try {
-            soccerTeamService.insertTeam(newteam);
+            if (editId == null) {
+                soccerTeamService.insertTeam(newteam);
+            } else {
+                soccerTeamService.updateTeam(editId, newteam);
+            }
         } catch (ResponseStatusException exception) {
             binding.rejectValue("name", "invalid", exception.getReason());
             return "create-team";
@@ -115,28 +132,53 @@ public class ViewController {
         return "redirect:/teams/view";
     }
 
-    @GetMapping("/players/create")
-    public String showCreatePlayerForm(Model model) {
-        model.addAttribute("newplayer", new SoccerPlayer());
+    @GetMapping({"/players/create", "/players/view/{editId}/edit"})
+    public String showPlayerForm(@PathVariable(required = false) Integer editId, Model model) {
+        SoccerPlayer player = editId == null ? new SoccerPlayer() : soccerPlayerService.getSoccerPlayerById(editId);
+        model.addAttribute("newplayer", player);
+        preparePlayerForm(model, editId, player.getPosition());
         return createPlayerForm(model);
     }
 
-    @PostMapping("/players/create")
-    public String createPlayer(@ModelAttribute("newplayer") SoccerPlayer newplayer, BindingResult binding, Model model) {
+    @PostMapping({"/players/create", "/players/view/{editId}/edit"})
+    public String savePlayer(@PathVariable(required = false) Integer editId,
+                             @ModelAttribute("newplayer") SoccerPlayer newplayer, BindingResult binding,
+                             @RequestParam(name = "team", required = false) String submittedTeam, Model model) {
+        String currentPosition = editId == null ? null : soccerPlayerService.getSoccerPlayerById(editId).getPosition();
+        preparePlayerForm(model, editId, currentPosition);
         String position = newplayer.getPosition();
-        if (position == null || !PLAYER_POSITIONS.contains(position)) {
+        if (position == null || position.isBlank() ||
+                (!PLAYER_POSITIONS.contains(position) && !position.equals(currentPosition))) {
             binding.rejectValue("position", "invalid", "Choose GK, DEF, MID, or ATT.");
+        }
+        if (editId != null && newplayer.getAge() == null && !binding.hasFieldErrors("age")) {
+            binding.rejectValue("age", "required", "Enter the player's age.");
+        }
+        if (submittedTeam != null && !submittedTeam.isBlank() && newplayer.getTeam() == null
+                && !binding.hasFieldErrors("team")) {
+            binding.rejectValue("team", "invalid", "Choose an existing team.");
         }
         if (binding.hasErrors()) {
             return createPlayerForm(model);
         }
         try {
-            soccerPlayerService.insertSoccerPlayer(newplayer);
+            if (editId == null) {
+                soccerPlayerService.insertSoccerPlayer(newplayer);
+            } else {
+                soccerPlayerService.updatePlayerFromForm(editId, newplayer);
+            }
         } catch (ResponseStatusException exception) {
             binding.reject("invalid", exception.getReason());
             return createPlayerForm(model);
         }
         return "redirect:/players/view";
+    }
+
+    private void preparePlayerForm(Model model, Integer editId, String currentPosition) {
+        model.addAttribute("editId", editId);
+        if (currentPosition != null && !currentPosition.isBlank() && !PLAYER_POSITIONS.contains(currentPosition)) {
+            model.addAttribute("legacyPosition", currentPosition);
+        }
     }
 
     private String createPlayerForm(Model model) {
@@ -147,8 +189,15 @@ public class ViewController {
 
 
     @GetMapping("/teams/delete")
-    public String showDeleteTeamsForm(Model model) {
-        model.addAttribute("allTeams", soccerTeamService.getAllTeams());
+    public String redirectToTeamDirectory() {
+        return "redirect:/teams/view";
+    }
+
+    @GetMapping("/teams/view/{id}/delete")
+    public String showDeleteTeamForm(@PathVariable Integer id, Model model) {
+        Team team = soccerTeamService.getTeamById(id);
+        soccerTeamService.requireEditable(team);
+        model.addAttribute("team", team);
         return "delete-team";
     }
 

@@ -74,6 +74,15 @@ public class SoccerPlayerService {
         validatePlayer(player);
     }
 
+    @Transactional
+    public void updatePlayerFromForm(Integer id, SoccerPlayer changes) {
+        validatePlayer(changes);
+        if (changes.getTeam() == null) {
+            changes.setTeam(teams.getUnspecifiedTeam());
+        }
+        updateSoccerPlayer(id, changes);
+    }
+
     private void validatePlayer(SoccerPlayer player) {
         player.setFirstName(validateText(player.getFirstName(), "first name"));
         player.setLastName(validateText(player.getLastName(), "last name"));

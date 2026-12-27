@@ -1,15 +1,17 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('New player')}"><title>New player</title></head>
+<head th:replace="~{layout :: head(${editId == null ? 'New player' : 'Edit player'})}"><title>Player form</title></head>
 <body>
 <header th:replace="~{layout :: header('players')}"></header>
 <main id="main" class="shell narrow">
 <a class="back" th:href="@{/players/view}">← Players</a>
 <div class="form-panel">
-    <h1>New player</h1>
-    <p>Enter the player’s details and choose a team if they have one.</p>
+    <h1 th:text="${editId == null ? 'New player' : 'Edit player'}">New player</h1>
+    <p th:if="${editId == null}">Enter the player’s details and choose a team if they have one.</p>
 
-    <form class="stack" method="post" th:action="@{/players/create}" th:object="${newplayer}">
+    <form class="stack" method="post"
+          th:action="${editId == null} ? @{/players/create} : @{/players/view/{id}/edit(id=${editId})}"
+          th:object="${newplayer}">
         <p th:if="${#fields.hasErrors('global')}" class="form-error" role="alert" th:errors="*{global}"></p>
         <p th:if="${#fields.hasErrors('team') or #fields.hasErrors('age')}" class="form-error" role="alert">
             Check the selected team and enter a whole number for age.
@@ -23,6 +25,7 @@
                         th:attr="aria-invalid=${#fields.hasErrors('position') ? 'true' : null}"
                         aria-describedby="position-error">
                     <option value="">Choose a position</option>
+                    <option th:if="${legacyPosition != null}" th:value="${legacyPosition}" th:text="${legacyPosition}"></option>
                     <option th:each="position : ${positions}" th:value="${position}" th:text="${position}"></option>
                 </select>
                 <p id="position-error" class="form-error" role="alert" th:errors="*{position}"></p>
@@ -31,12 +34,16 @@
         </div>
         <label for="team">Team</label>
         <select id="team" th:field="*{team}">
-            <option value="">Unassigned</option>
+            <option value="" th:if="${editId == null}">Unassigned</option>
+            <option th:if="${editId != null}" th:each="team : ${allTeams.?[name == 'Unspecified']}"
+                    th:value="${team.id}">Unassigned</option>
             <option th:each="team : ${allTeams}" th:unless="${team.name == 'Unspecified'}"
                     th:value="${team.id}" th:text="${team.name}"></option>
         </select>
-        <div class="actions"><button type="submit">Create player</button>
-<a class="button secondary" th:href="@{/players/view}">Cancel</a></div>
+        <div class="actions">
+            <button type="submit" th:text="${editId == null ? 'Create player' : 'Save changes'}">Create player</button>
+            <a class="button secondary" th:href="@{/players/view}">Cancel</a>
+        </div>
     </form>
 </div>
 </main>

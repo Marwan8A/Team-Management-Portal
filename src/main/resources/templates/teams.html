@@ -4,16 +4,23 @@
 <body>
 <header th:replace="~{layout :: header('teams')}"></header>
 <main id="main" class="shell ">
-<div class="page-heading"><div><h1>Teams</h1><p>Browse rosters and build starting lineups.</p></div><div class="actions"><a class="button secondary" th:href="@{/teams/delete}">Delete team</a>
-<a class="button" th:href="@{/teams/create}">New team</a></div></div>
+<div class="page-heading">
+    <div><h1>Teams</h1><p>Browse rosters and build starting lineups.</p></div>
+    <a class="button" th:href="@{/teams/create}">Create new team</a>
+</div>
 <p class="empty" th:if="${#lists.isEmpty(teams)}">No teams yet. Create a team to get started.</p>
 <ul class="records" th:unless="${#lists.isEmpty(teams)}">
-    <li th:each="team : ${teams}">
-        <a class="record" th:href="@{/teams/view/{id}(id=${team.id})}">
+    <li class="record record-with-action" th:each="team : ${teams}">
+        <a class="record-profile" th:href="@{/teams/view/{id}(id=${team.id})}">
             <span class="record-icon" aria-hidden="true">T</span>
             <span><strong th:text="${team.name}"></strong><small th:text="${team.name == 'Unspecified' ? 'Unassigned players' : (#lists.size(team.players) == 1 ? '1 player' : #lists.size(team.players) + ' players')}"></small></span>
-            <span class="arrow" aria-hidden="true">→</span>
         </a>
+        <div class="actions record-actions" th:unless="${team.name == 'Unspecified'}">
+            <a class="button secondary" th:href="@{/teams/view/{id}/edit(id=${team.id})}"
+               th:attr="aria-label=${'Edit ' + team.name}">Edit</a>
+            <a class="button secondary record-delete" th:href="@{/teams/view/{id}/delete(id=${team.id})}"
+               th:attr="aria-label=${'Delete ' + team.name}">Delete</a>
+        </div>
     </li>
 </ul>
 </main>
