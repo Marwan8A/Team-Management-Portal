@@ -130,6 +130,7 @@ dd { margin: 4px 0 0; font-weight: 650; overflow-wrap: anywhere; }
 .formation-builder > h2 { margin-bottom: 16px; }
 .lineup-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .lineup-list a[aria-current] { border-color: var(--green); }
+.match-sheet-link { margin-bottom: 12px; }
 .lineup-management { margin-bottom: 18px; }
 .lineup-management summary { width: fit-content; color: var(--green); cursor: pointer; }
 .lineup-name-form { display: grid; gap: 8px; margin-top: 10px; }
@@ -147,6 +148,76 @@ dd { margin: 4px 0 0; font-weight: 650; overflow-wrap: anywhere; }
 .directory-filters label { display: grid; gap: 5px; }
 .directory-filters input { margin-top: 0; }
 .roster-lineup-status { color: var(--green-dark); font-weight: 650; }
+.fixture-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 390px);
+    align-items: start;
+    gap: 20px;
+}
+.fixture-section { margin-bottom: 20px; }
+.fixture-section > h2 { margin-bottom: 10px; }
+.fixture-record .fixture-score { margin-left: auto; }
+.fixture-notice, .availability-warning {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--green-soft);
+}
+.availability-warning { background: #fbf2e2; color: #684c1d; }
+.availability-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(118px, 150px);
+    align-items: center;
+    gap: 10px;
+}
+.availability-links {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+}
+.availability-caption, #availability-copy-feedback { font-size: 0.85rem; }
+#availability-copy-feedback:empty { position: absolute; }
+.availability-row-link {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--muted);
+}
+.availability-row-link a { font-size: 0.85rem; }
+.availability-row-link .button { min-height: 32px; padding: 3px 8px; font-size: 0.8rem; }
+.copy-reply-link[hidden] { display: none; }
+.reply-fixture { font-weight: 650; }
+.reply-details { display: grid; gap: 12px; }
+.reply-options {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.reply-options legend { margin-bottom: 8px; font-weight: 700; }
+.reply-options label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding-inline: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.reply-options input { width: auto; min-height: auto; margin: 0; accent-color: var(--green); }
+.fixture-scores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fixture-final { color: var(--green-dark); font-size: 2.6rem; font-weight: 750; }
+@media (max-width: 720px) {
+    .fixture-columns { grid-template-columns: minmax(0, 1fr); }
+}
 .formation-layout {
     display: grid;
     grid-template-columns: minmax(0, 550px) minmax(200px, 260px);
@@ -225,6 +296,15 @@ dd { margin: 4px 0 0; font-weight: 650; overflow-wrap: anywhere; }
 .formation-available h3 { margin: 0; }
 .formation-player-group h4 { margin: 0 0 6px; color: var(--muted); font-size: 0.8rem; }
 .formation-player { max-width: 100%; cursor: grab; overflow-wrap: anywhere; }
+.formation-player[data-unavailable]::after, .formation-slot[data-unavailable]::after {
+    content: "Unavailable";
+    padding: 2px 4px;
+    border-radius: 4px;
+    background: #fbf2e2;
+    color: #684c1d;
+    font-size: 0.75em;
+}
+.formation-player[data-unavailable] { gap: 6px; flex-wrap: wrap; }
 .formation-builder [hidden] { display: none; }
 .formation-feedback {
     position: absolute;

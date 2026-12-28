@@ -69,13 +69,20 @@ function updateBoard() {
         const name = player?.textContent.trim();
         const role = player?.dataset.role;
         const outOfPosition = role && role !== "Other" && role !== roleFor(position);
+        const unavailable = player?.dataset.unavailable === "true";
         slot.querySelector(".slot-player").textContent = name ?? "Unassigned";
-        slot.setAttribute("aria-label", position + ", " + (name ?? "unassigned"));
+        slot.setAttribute("aria-label", position + ", " + (name ?? "unassigned") + (unavailable ? ", unavailable" : ""));
+        slot.toggleAttribute("data-unavailable", unavailable);
         slot.classList.toggle("is-selected", Boolean(id && selected === id));
         slot.classList.toggle("is-assigned", Boolean(id));
         if (outOfPosition) {
             const warning = document.createElement("li");
             warning.textContent = name + " is listed as " + role + " and is playing at " + position + ".";
+            warnings.append(warning);
+        }
+        if (unavailable) {
+            const warning = document.createElement("li");
+            warning.textContent = name + " is unavailable for this fixture.";
             warnings.append(warning);
         }
         slot.draggable = Boolean(id);

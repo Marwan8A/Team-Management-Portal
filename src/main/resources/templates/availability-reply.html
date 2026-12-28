@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Match availability')}"><title>Match availability</title></head>
+<body>
+<main id="main" class="shell narrow">
+    <section class="form-panel" aria-labelledby="reply-heading">
+        <h1 id="reply-heading">Match availability</h1>
+        <p class="reply-fixture" th:text="${teamName + ' vs ' + fixture.opponent}"></p>
+        <dl class="reply-details">
+            <div><dt>Player</dt><dd th:text="${playerName}"></dd></div>
+            <div><dt>Kickoff</dt><dd th:text="${#temporals.format(fixture.kickoff, 'EEE, MMM d, yyyy · HH:mm')}"></dd></div>
+            <div th:unless="${fixture.venue.isBlank()}"><dt>Venue</dt><dd th:text="${fixture.venue}"></dd></div>
+        </dl>
+        <p class="fixture-notice" role="status" th:if="${saved}">Your reply was saved.</p>
+        <p th:unless="${fixture.acceptingReplies}">Replies are closed for this fixture.</p>
+        <form class="stack" method="post" th:if="${fixture.acceptingReplies}"
+              th:action="@{/availability/{token}(token=${token})}">
+            <fieldset class="reply-options">
+                <legend>Can you play?</legend>
+                <label th:each="status : ${statuses}">
+                    <input type="radio" name="availability" th:value="${status.name()}"
+                           th:checked="${availability == status}" required>
+                    <span th:text="${status.label}"></span>
+                </label>
+            </fieldset>
+            <div class="actions"><button type="submit">Send reply</button></div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

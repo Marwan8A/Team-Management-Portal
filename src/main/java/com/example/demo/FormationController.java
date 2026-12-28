@@ -21,22 +21,25 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class FormationController {
     private final SoccerTeamService teams;
     private final LineupService lineups;
+    private final FixtureService fixtures;
 
-    public FormationController(SoccerTeamService teams, LineupService lineups) {
+    public FormationController(SoccerTeamService teams, LineupService lineups, FixtureService fixtures) {
         this.teams = teams;
         this.lineups = lineups;
+        this.fixtures = fixtures;
     }
 
     @GetMapping
     public String viewTeam(@PathVariable Integer id, @RequestParam(required = false) Formation preset,
-                           @RequestParam(required = false) Long lineup, Model model, HttpServletResponse response) {
+                           @RequestParam(required = false) Long lineup, @RequestParam(required = false) Long fixture,
+                           Model model, HttpServletResponse response) {
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         Team team = teams.getTeamById(id);
         if (teams.isUnassigned(team)) {
             model.addAttribute("team", team);
             return "team";
         }
-        Lineup current = lineups.find(team, lineup);
+        Lineup current = lineups.find(team, fixtureLineup(team, fixture, lineup, model));
         Formation formation = preset == null ? current.formation() : preset;
         return show(team, current, formation, current.starters(), current.bench(), model);
     }
@@ -53,9 +56,11 @@ public class FormationController {
 
     @PostMapping("/formation")
     public String save(@PathVariable Integer id, @RequestParam Formation preset, @RequestParam(required = false) Long lineup,
-                       @RequestParam Map<String, String> fields, Model model, RedirectAttributes redirect) {
+                       @RequestParam(required = false) Long fixture, @RequestParam Map<String, String> fields,
+                       Model model, RedirectAttributes redirect) {
         Team team = teams.getTeamById(id);
         teams.requireEditable(team);
+        lineup = fixtureLineup(team, fixture, lineup, model);
         Map<String, Long> roster = new LinkedHashMap<>();
         team.getPlayers().forEach(player -> roster.put(player.getId().toString(), player.getId()));
         Map<String, Long> assignments = new LinkedHashMap<>();
@@ -94,8 +99,31 @@ public class FormationController {
         }
 
         redirect.addAttribute("lineup", lineups.save(id, lineup, preset, assignments, bench));
+        if (fixture != null) {
+            redirect.addAttribute("fixture", fixture);
+        }
         redirect.addFlashAttribute("saved", true);
         return teamLocation(id);
+    }
+
+    private Long fixtureLineup(Team team, Long fixtureId, Long lineupId, Model model) {
+        if (fixtureId == null) {
+            return lineupId;
+        }
+        Fixture fixture = fixtures.find(team, fixtureId);
+        if (fixture.isCompleted() || fixture.getLineupId() == null ||
+                (lineupId != null && !fixture.getLineupId().equals(lineupId))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Open an upcoming fixture with its attached lineup.");
+        }
+        Set<Long> unavailable = new HashSet<>();
+        for (SoccerPlayer player : team.getPlayers()) {
+            if (fixture.availabilityFor(player.getId()) == Availability.UNAVAILABLE) {
+                unavailable.add(player.getId());
+            }
+        }
+        model.addAttribute("lineupFixture", fixture);
+        model.addAttribute("unavailablePlayers", unavailable);
+        return fixture.getLineupId();
     }
 
     @PostMapping("/lineups/{action:create|duplicate|rename}")

@@ -11,10 +11,13 @@ import java.util.List;
 public class SoccerPlayerService {
     private final SoccerTeamService teams;
     private final SoccerPlayerRepository players;
+    private final AvailabilityLinkRepository availabilityLinks;
 
-    public SoccerPlayerService(SoccerPlayerRepository players, SoccerTeamService teams) {
+    public SoccerPlayerService(SoccerPlayerRepository players, SoccerTeamService teams,
+                               AvailabilityLinkRepository availabilityLinks) {
         this.players = players;
         this.teams = teams;
+        this.availabilityLinks = availabilityLinks;
     }
 
     public List<SoccerPlayer> getAllSoccerPlayers() {
@@ -140,7 +143,9 @@ public class SoccerPlayerService {
 
     private void clearPreviousPosition(SoccerPlayer player) {
         if (player.getTeam() != null) {
-            teams.lockForLineupChanges(Math.toIntExact(player.getTeam().getId())).removeFromLineup(player.getId());
+            Long teamId = player.getTeam().getId();
+            teams.lockForLineupChanges(Math.toIntExact(teamId)).removeFromLineup(player.getId());
+            availabilityLinks.deleteByFixtureTeamIdAndPlayerId(teamId, player.getId());
         }
     }
 }

@@ -1,11 +1,17 @@
 <section xmlns:th="http://www.thymeleaf.org" th:fragment="builder"
          id="formation-builder" class="formation-builder" aria-labelledby="formation-heading">
     <h2 id="formation-heading">Formation builder</h2>
+    <p class="formation-help" th:if="${lineupFixture != null}">
+        <a th:href="@{/teams/view/{id}/fixtures/{fixtureId}(id=${team.id},fixtureId=${lineupFixture.id})}"
+           th:text="${'Fixture vs ' + lineupFixture.opponent}"></a>
+    </p>
     <nav class="lineup-list" aria-label="Saved lineups">
         <a class="button secondary" th:each="lineup : ${lineups}" th:text="${lineup.name}"
            th:href="(${lineup.id == null} ? @{/teams/view/{id}(id=${team.id})} : @{/teams/view/{id}(id=${team.id},lineup=${lineup.id})}) + '#formation-builder'"
            th:attr="aria-current=${lineup.id == selectedLineup.id ? 'page' : null}"></a>
     </nav>
+    <a class="button secondary match-sheet-link"
+       th:href="${selectedLineup.id == null} ? @{/teams/view/{id}/match-sheet(id=${team.id})} : @{/teams/view/{id}/match-sheet(id=${team.id},lineup=${selectedLineup.id})}">Match sheet</a>
     <details class="lineup-management">
         <summary>Manage lineups</summary>
         <form method="post" class="lineup-name-form" th:action="@{/teams/view/{id}/lineups/create(id=${team.id})}">
@@ -29,6 +35,7 @@
     <form method="post" id="lineup-form" autocomplete="off"
           th:action="@{/teams/view/{id}/formation(id=${team.id})} + '#formation-builder'">
         <input type="hidden" name="lineup" th:value="${selectedLineup.id}">
+        <input th:if="${lineupFixture != null}" type="hidden" name="fixture" th:value="${lineupFixture.id}">
         <input id="lineup-bench" type="hidden" name="bench" th:value="${#strings.setJoin(bench, ',')}">
         <div class="formation-controls">
             <label for="preset">Formation</label>
@@ -67,7 +74,10 @@
                             <h4 th:text="${group.key}">GK</h4>
                             <div class="formation-player-list">
                                 <button class="formation-player" type="button" draggable="true" disabled
-                                        th:each="player : ${group.value}" th:attr="data-player=${player.id},data-role=${group.key}"
+                                        th:each="player : ${group.value}"
+                                        th:attr="data-player=${player.id},data-role=${group.key},
+                                                 data-unavailable=${unavailablePlayers != null and unavailablePlayers.contains(player.id) ? 'true' : null},
+                                                 aria-label=${unavailablePlayers != null and unavailablePlayers.contains(player.id) ? player.firstName + ' ' + player.lastName + ', unavailable' : null}"
                                         th:text="${player.firstName + ' ' + player.lastName}"></button>
                             </div>
                         </div>
@@ -80,7 +90,10 @@
                     <p id="formation-empty-bench">Drag players here to add them as substitutes.</p>
                     <div class="formation-player-list">
                         <button class="formation-player" type="button" draggable="true" hidden
-                                th:each="player : ${team.players}" th:attr="data-player=${player.id}"
+                                th:each="player : ${team.players}"
+                                th:attr="data-player=${player.id},
+                                         data-unavailable=${unavailablePlayers != null and unavailablePlayers.contains(player.id) ? 'true' : null},
+                                         aria-label=${unavailablePlayers != null and unavailablePlayers.contains(player.id) ? player.firstName + ' ' + player.lastName + ', unavailable' : null}"
                                 th:text="${player.firstName + ' ' + player.lastName}"></button>
                     </div>
                     <button id="formation-add-bench" class="button secondary" type="button" hidden>Add selected to bench</button>

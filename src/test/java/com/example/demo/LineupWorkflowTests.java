@@ -9,6 +9,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -18,6 +19,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -27,6 +29,8 @@ class LineupWorkflowTests {
     @Autowired private SoccerTeamService teams;
     @Autowired private SoccerPlayerService players;
     @Autowired private LineupService lineups;
+    @Autowired private FixtureService fixtures;
+    @Autowired private AvailabilityLinkService availabilityLinks;
     @Autowired private EntityManager entityManager;
 
     private Integer teamId;
@@ -126,12 +130,19 @@ class LineupWorkflowTests {
     void deletingTeamDiscardsItsLineupsAndKeepsPlayers() {
         Long lineupId = lineups.save(teamId, null, Formation.FOUR_THREE_THREE,
                 Map.of("GK", keeper.getId()), Set.of(defender.getId()));
+        Long fixtureId = fixtures.schedule(teamId, null, "Rovers", LocalDateTime.now().plusDays(2),
+                "North Field", lineupId);
+        availabilityLinks.createForRoster(teamId, fixtureId);
+        var responseToken = availabilityLinks.forFixture(fixtureId).get(keeper.getId()).getToken();
+        fixtures.recordResult(teamId, fixtureId, 1, 0);
         flushAndClear();
 
         teams.removeTeam(teamId);
         flushAndClear();
 
         assertThat(entityManager.find(Lineup.class, lineupId)).isNull();
+        assertThat(entityManager.find(Fixture.class, fixtureId)).isNull();
+        assertThat(entityManager.find(AvailabilityLink.class, responseToken)).isNull();
         assertThat(players.getSoccerPlayerById(Math.toIntExact(keeper.getId())).getTeam().getName()).isEqualTo("Unspecified");
         assertThat(players.getSoccerPlayerById(Math.toIntExact(defender.getId())).getTeam().getName()).isEqualTo("Unspecified");
     }
@@ -142,6 +153,130 @@ class LineupWorkflowTests {
                         .param("teamId", teamId.toString()))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("players", org.hamcrest.Matchers.hasSize(1)));
+    }
+
+    @Test
+    void matchSheetUsesSelectedSavedLineupAndPrintsFixtureDetails() throws Exception {
+        Long original = lineups.save(teamId, null, Formation.FOUR_THREE_THREE, Map.of("GK", keeper.getId()), Set.of());
+        Long saturday = lineups.manage(teamId, original, "duplicate", "Saturday lineup");
+        lineups.save(teamId, saturday, Formation.THREE_FIVE_TWO,
+                Map.of("GK", keeper.getId()), Set.of(defender.getId()));
+        flushAndClear();
+
+        mvc.perform(get(teamPath() + "/match-sheet").param("lineup", saturday.toString())
+                        .param("opponent", "City & Rovers").param("kickoff", "2027-02-06T14:30")
+                        .param("venue", "North Field"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("formation", Formation.THREE_FIVE_TWO))
+                .andExpect(model().attribute("kickoff", "2027-02-06T14:30"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("City &amp; Rovers")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("North Field")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Saturday lineup")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Avery Keeper")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Morgan Defender")));
+    }
+
+    @Test
+    void matchSheetDoesNotExposeAnotherTeamsLineup() throws Exception {
+        Long lineup = lineups.save(teamId, null, Formation.FOUR_THREE_THREE, Map.of(), Set.of());
+        Team other = new Team(null, "Other match sheet team");
+        teams.insertTeam(other);
+        mvc.perform(get("/teams/view/" + other.getId() + "/match-sheet").param("lineup", lineup.toString()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void fixtureFlagsUnavailableStartersAndFreezesMatchSheetWhenResultIsRecorded() throws Exception {
+        Long lineup = lineups.save(teamId, null, Formation.FOUR_FOUR_TWO,
+                Map.of("GK", keeper.getId()), Set.of(defender.getId()));
+        Long fixture = fixtures.schedule(teamId, null, "Harbour FC", LocalDateTime.of(2027, 3, 6, 14, 30),
+                "North Field", lineup);
+        flushAndClear();
+        String path = teamPath() + "/fixtures/" + fixture;
+
+        mvc.perform(post(path + "/availability").param("player-" + keeper.getId(), "UNAVAILABLE"))
+                .andExpect(status().is3xxRedirection());
+        mvc.perform(get(path))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Unavailable starters")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Avery Keeper")));
+        mvc.perform(get(teamPath()).param("fixture", fixture.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("data-unavailable=\"true\"")));
+        mvc.perform(get(path + "/match-sheet"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("North Field")));
+
+        mvc.perform(post(path + "/result").param("scored", "2").param("conceded", "1"))
+                .andExpect(status().is3xxRedirection());
+        lineups.save(teamId, lineup, Formation.THREE_FIVE_TWO, Map.of(), Set.of());
+        players.removeSoccerPlayer(Math.toIntExact(keeper.getId()));
+        mvc.perform(post(path + "/result").param("scored", "3").param("conceded", "1"))
+                .andExpect(status().is3xxRedirection());
+        flushAndClear();
+
+        mvc.perform(get(path + "/match-sheet"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("formation", Formation.FOUR_FOUR_TWO))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Avery Keeper")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Morgan Defender")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("3–1")));
+        mvc.perform(get(teamPath() + "/fixtures"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("history", org.hamcrest.Matchers.hasSize(1)));
+    }
+
+    @Test
+    void playerLinkOnlyUpdatesItsOwnPlayerAndStaleCoachFormPreservesReply() throws Exception {
+        Long fixtureId = fixtures.schedule(teamId, null, "Rovers", LocalDateTime.now().plusDays(2), "North Field", null);
+        String coachPath = teamPath() + "/fixtures/" + fixtureId;
+        mvc.perform(post(coachPath + "/availability-links")).andExpect(status().is3xxRedirection());
+        var links = availabilityLinks.forFixture(fixtureId);
+        mvc.perform(post(coachPath + "/availability-links")).andExpect(status().is3xxRedirection());
+        assertThat(availabilityLinks.forFixture(fixtureId).get(keeper.getId()).getToken())
+                .isEqualTo(links.get(keeper.getId()).getToken());
+        String playerPath = "/availability/" + links.get(keeper.getId()).getToken();
+
+        mvc.perform(get(playerPath))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Cache-Control", "no-store"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Avery Keeper")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Morgan Defender"))));
+        mvc.perform(post(playerPath).param("availability", "UNAVAILABLE").param("playerId", defender.getId().toString()))
+                .andExpect(status().is3xxRedirection());
+        mvc.perform(post(coachPath + "/availability")
+                        .param("original-" + keeper.getId(), "UNDECIDED").param("player-" + keeper.getId(), "UNDECIDED")
+                        .param("original-" + defender.getId(), "UNDECIDED").param("player-" + defender.getId(), "AVAILABLE"))
+                .andExpect(status().is3xxRedirection());
+        flushAndClear();
+
+        Fixture fixture = fixtures.find(teams.getTeamById(teamId), fixtureId);
+        assertThat(fixture.availabilityFor(keeper.getId())).isEqualTo(Availability.UNAVAILABLE);
+        assertThat(fixture.availabilityFor(defender.getId())).isEqualTo(Availability.AVAILABLE);
+        assertThat(availabilityLinks.forFixture(fixtureId).get(keeper.getId()).isResponded()).isTrue();
+        assertThat(availabilityLinks.forFixture(fixtureId).get(defender.getId()).isResponded()).isFalse();
+        mvc.perform(get(coachPath)).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("1 of 2 players replied.")));
+    }
+
+    @Test
+    void playerLinksCloseAfterResultOrKickoffAndAreRevokedOnRosterRemoval() throws Exception {
+        LocalDateTime futureKickoff = LocalDateTime.now().plusDays(2);
+        Long fixtureId = fixtures.schedule(teamId, null, "Rovers", futureKickoff, "", null);
+        availabilityLinks.createForRoster(teamId, fixtureId);
+        var links = availabilityLinks.forFixture(fixtureId);
+        String keeperLink = "/availability/" + links.get(keeper.getId()).getToken();
+        String defenderLink = "/availability/" + links.get(defender.getId()).getToken();
+
+        fixtures.schedule(teamId, fixtureId, "Rovers", LocalDateTime.now().minusHours(1), "", null);
+        mvc.perform(post(keeperLink).param("availability", "AVAILABLE")).andExpect(status().isGone());
+        fixtures.schedule(teamId, fixtureId, "Rovers", futureKickoff, "", null);
+        players.removeFromTeam(Math.toIntExact(keeper.getId()), teamId);
+        players.assignToTeam(Math.toIntExact(keeper.getId()), teamId);
+        mvc.perform(get(keeperLink)).andExpect(status().isNotFound());
+        fixtures.recordResult(teamId, fixtureId, 1, 0);
+        mvc.perform(post(defenderLink).param("availability", "AVAILABLE")).andExpect(status().isGone());
     }
 
     private String teamPath() {

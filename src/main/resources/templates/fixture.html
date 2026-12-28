@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Fixture')}"><title>Fixture</title></head>
+<body>
+<header th:replace="~{layout :: header('teams')}"></header>
+<main id="main" class="shell">
+    <a class="back" th:href="@{/teams/view/{id}/fixtures(id=${team.id})}">Back to fixtures</a>
+    <div class="page-heading">
+        <div>
+            <h1 th:text="${team.name + ' vs ' + fixture.opponent}">Fixture</h1>
+            <p th:text="${#temporals.format(fixture.kickoff, 'MMM d, yyyy · HH:mm') + (fixture.venue.isEmpty() ? '' : ' · ' + fixture.venue)}"></p>
+        </div>
+        <div class="actions">
+            <a class="button secondary" th:if="${!fixture.completed and fixture.lineupId != null}"
+               th:href="@{/teams/view/{id}(id=${team.id},fixture=${fixture.id})} + '#formation-builder'">Open lineup</a>
+            <a class="button secondary"
+               th:href="@{/teams/view/{id}/fixtures/{fixtureId}/match-sheet(id=${team.id},fixtureId=${fixture.id})}">Match sheet</a>
+        </div>
+    </div>
+    <p class="fixture-notice" role="status" th:if="${notice}" th:text="${notice}"></p>
+    <p class="form-error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <div class="fixture-columns">
+        <section class="fixture-section" th:unless="${fixture.completed}" aria-labelledby="availability-heading">
+            <h2 id="availability-heading">Player availability</h2>
+            <p class="empty" th:if="${#lists.isEmpty(team.players)}">Add players to the team to track availability.</p>
+            <div class="availability-links" th:if="${responseLinks != null and !#lists.isEmpty(team.players)}">
+                <p th:unless="${responseLinks.isEmpty()}"
+                   th:text="${replyCount + ' of ' + #lists.size(team.players) + ' players replied.'}"></p>
+                <form method="post" th:if="${fixture.acceptingReplies and responseLinks.size() < #lists.size(team.players)}"
+                      th:action="@{/teams/view/{id}/fixtures/{fixtureId}/availability-links(id=${team.id},fixtureId=${fixture.id})}">
+                    <button class="button secondary" type="submit"
+                            th:text="${responseLinks.isEmpty() ? 'Create player links' : 'Create missing player links'}"></button>
+                </form>
+                <p class="availability-caption" th:if="${fixture.acceptingReplies and !responseLinks.isEmpty()}">Share each link with its player. Replies close at kickoff.</p>
+                <p class="availability-caption" th:unless="${fixture.acceptingReplies}">Player replies are closed.</p>
+                <p id="availability-copy-feedback" aria-live="polite"></p>
+            </div>
+            <div class="availability-warning" th:if="${unavailableStarters != null and !#lists.isEmpty(unavailableStarters)}">
+                <strong>Unavailable starters</strong>
+                <p th:text="${#strings.listJoin(unavailableStarters, ', ')}"></p>
+            </div>
+            <form class="stack" th:unless="${#lists.isEmpty(team.players)}" method="post"
+                  th:action="@{/teams/view/{id}/fixtures/{fixtureId}/availability(id=${team.id},fixtureId=${fixture.id})}">
+                <div class="availability-row" th:each="player : ${team.players}">
+                    <label th:for="${'player-' + player.id}" th:text="${player.firstName + ' ' + player.lastName}"></label>
+                    <input type="hidden" th:name="${'original-' + player.id}" th:value="${availability.get(player.id).name()}">
+                    <select th:id="${'player-' + player.id}" th:name="${'player-' + player.id}">
+                        <option th:each="status : ${statuses}" th:value="${status.name()}" th:text="${status.label}"
+                                th:selected="${status == availability.get(player.id)}"></option>
+                    </select>
+                    <div class="availability-row-link" th:if="${responseLinks != null and responseLinks.containsKey(player.id)}"
+                         th:with="link=${responseLinks.get(player.id)}">
+                        <small th:text="${link.responded ? 'Replied' : 'Awaiting reply'}"></small>
+                        <a class="player-reply-link" th:if="${fixture.acceptingReplies}" th:href="@{/availability/{token}(token=${link.token})}"
+                           th:attr="aria-label=${'Open availability link for ' + player.firstName + ' ' + player.lastName}">Player link</a>
+                        <button type="button" class="button secondary copy-reply-link" th:if="${fixture.acceptingReplies}" hidden
+                                th:attr="aria-label=${'Copy availability link for ' + player.firstName + ' ' + player.lastName}">Copy link</button>
+                    </div>
+                </div>
+                <div class="actions"><button type="submit">Save availability</button></div>
+            </form>
+        </section>
+        <section th:if="${fixture.completed}" class="form-panel" aria-labelledby="final-score">
+            <h2 id="final-score">Final score</h2>
+            <p class="fixture-final" th:text="${fixture.teamGoals + '–' + fixture.opponentGoals}"></p>
+            <p>The match sheet shows the lineup captured when the result was first recorded.</p>
+        </section>
+        <div>
+            <section class="form-panel fixture-section" th:unless="${fixture.completed}" aria-labelledby="edit-fixture-heading">
+                <h2 id="edit-fixture-heading">Fixture details</h2>
+                <form class="stack" method="post"
+                      th:action="@{/teams/view/{id}/fixtures/{fixtureId}(id=${team.id},fixtureId=${fixture.id})}">
+                    <th:block th:replace="~{fixture :: fields(${fixture})}"></th:block>
+                    <div class="actions"><button type="submit">Save fixture</button></div>
+                </form>
+            </section>
+            <section class="form-panel" aria-labelledby="result-heading">
+                <h2 id="result-heading" th:text="${fixture.completed ? 'Correct score' : 'Record result'}"></h2>
+                <p th:unless="${fixture.completed}">Recording a result keeps a copy of the attached lineup in the match history.</p>
+                <form class="stack" method="post"
+                      th:action="@{/teams/view/{id}/fixtures/{fixtureId}/result(id=${team.id},fixtureId=${fixture.id})}">
+                    <div class="field-grid fixture-scores">
+                        <label><span th:text="${team.name}">Team</span>
+                            <input name="scored" type="number" min="0" max="99" required th:value="${fixture.teamGoals}">
+                        </label>
+                        <label><span th:text="${fixture.opponent}">Opponent</span>
+                            <input name="conceded" type="number" min="0" max="99" required th:value="${fixture.opponentGoals}">
+                        </label>
+                    </div>
+                    <div class="actions"><button type="submit">Save result</button></div>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+<script th:if="${fixture.acceptingReplies and responseLinks != null and !responseLinks.isEmpty()}" th:src="@{/availability-links.js}" defer></script>
+<div th:remove="all">
+<th:block th:fragment="fields(fixture)">
+    <label for="fixture-opponent">Opponent</label>
+    <input id="fixture-opponent" name="opponent" required maxlength="120" th:value="${fixture?.opponent}">
+    <label for="fixture-kickoff">Local kickoff</label>
+    <input id="fixture-kickoff" name="kickoff" type="datetime-local" required
+           th:value="${fixture == null ? null : #temporals.format(fixture.kickoff, 'uuuu-MM-dd') + 'T' + #temporals.format(fixture.kickoff, 'HH:mm')}">
+    <label for="fixture-venue">Venue</label>
+    <input id="fixture-venue" name="venue" maxlength="120" th:value="${fixture?.venue}">
+    <label for="fixture-lineup">Saved lineup</label>
+    <select id="fixture-lineup" name="lineup">
+        <option value="">No lineup attached</option>
+        <option th:each="lineup : ${lineups}" th:if="${lineup.id != null}" th:value="${lineup.id}"
+                th:selected="${fixture?.lineupId == lineup.id}" th:text="${lineup.name}"></option>
+    </select>
+</th:block>
+</div>
+</body>
+</html>

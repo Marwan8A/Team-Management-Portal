@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Fixtures')}"><title>Fixtures</title></head>
+<body>
+<header th:replace="~{layout :: header('teams')}"></header>
+<main id="main" class="shell">
+    <a class="back" th:href="@{/teams/view/{id}(id=${team.id})}" th:text="${'Back to ' + team.name}">Back to team</a>
+    <div class="page-heading"><div><h1>Fixtures</h1><p th:text="${team.name}"></p></div></div>
+    <p class="form-error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <div class="fixture-columns">
+        <div>
+            <section class="fixture-section" aria-labelledby="upcoming-heading">
+                <h2 id="upcoming-heading">Scheduled</h2>
+                <p class="empty" th:if="${#lists.isEmpty(upcoming)}">No fixtures scheduled.</p>
+                <ul class="records">
+                    <li th:each="fixture : ${upcoming}">
+                        <a class="record fixture-record" th:href="@{/teams/view/{id}/fixtures/{fixtureId}(id=${team.id},fixtureId=${fixture.id})}">
+                            <span><strong th:text="${fixture.opponent}"></strong>
+                                <small th:text="${#temporals.format(fixture.kickoff, 'MMM d, yyyy · HH:mm')}"></small></span>
+                            <span class="arrow" aria-hidden="true">→</span>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+            <section class="fixture-section" aria-labelledby="history-heading">
+                <h2 id="history-heading">Match history</h2>
+                <p class="empty" th:if="${#lists.isEmpty(history)}">No results recorded yet.</p>
+                <ul class="records">
+                    <li th:each="fixture : ${history}">
+                        <a class="record fixture-record" th:href="@{/teams/view/{id}/fixtures/{fixtureId}(id=${team.id},fixtureId=${fixture.id})}">
+                            <span><strong th:text="${fixture.opponent}"></strong>
+                                <small th:text="${#temporals.format(fixture.kickoff, 'MMM d, yyyy')}"></small></span>
+                            <strong class="fixture-score" th:text="${fixture.teamGoals + '–' + fixture.opponentGoals}"></strong>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+        </div>
+        <section class="form-panel" aria-labelledby="new-fixture-heading">
+            <h2 id="new-fixture-heading">Schedule a fixture</h2>
+            <form class="stack" method="post" th:action="@{/teams/view/{id}/fixtures(id=${team.id})}">
+                <th:block th:replace="~{fixture :: fields(null)}"></th:block>
+                <div class="actions"><button type="submit">Schedule fixture</button></div>
+            </form>
+        </section>
+    </div>
+</main>
+</body>
+</html>

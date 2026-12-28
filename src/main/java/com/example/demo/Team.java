@@ -30,6 +30,9 @@ public class Team {
     @OrderBy("id")
     private List<Lineup> lineups = new ArrayList<>();
 
+    @OneToMany(mappedBy = "team", cascade = CascadeType.REMOVE)
+    private List<Fixture> fixtures = new ArrayList<>();
+
     @OneToMany(mappedBy = "team", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JsonManagedReference
     private List<SoccerPlayer> players = new ArrayList<>();

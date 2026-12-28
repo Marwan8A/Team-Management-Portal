@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${teamName + ' · Match sheet'}">Match sheet</title>
+    <link rel="stylesheet" th:href="@{/styles.css}">
+    <link rel="stylesheet" th:href="@{/match-sheet.css}">
+</head>
+<body>
+<header th:replace="~{layout :: header('teams')}"></header>
+<main id="main" class="shell match-sheet">
+    <div class="sheet-tools">
+        <a class="back" th:if="${fixture == null}"
+           th:href="(${lineup.id == null} ? @{/teams/view/{id}(id=${team.id})} : @{/teams/view/{id}(id=${team.id},lineup=${lineup.id})}) + '#formation-builder'">Back to lineup</a>
+        <a class="back" th:if="${fixture != null}"
+           th:href="@{/teams/view/{id}/fixtures/{fixtureId}(id=${team.id},fixtureId=${fixture.id})}">Back to fixture</a>
+        <form th:if="${fixture == null}" class="sheet-details-form" method="get" th:action="@{/teams/view/{id}/match-sheet(id=${team.id})}">
+            <input type="hidden" name="lineup" th:if="${lineup.id != null}" th:value="${lineup.id}">
+            <label>Opponent<input name="opponent" maxlength="120" th:value="${opponent}"></label>
+            <label>Kickoff<input name="kickoff" type="datetime-local" th:value="${kickoff}"></label>
+            <label>Venue<input name="venue" maxlength="120" th:value="${venue}"></label>
+            <div class="actions">
+                <button type="submit">Update sheet</button>
+                <button class="button secondary" id="print-match-sheet" type="button" hidden>Print / Save PDF</button>
+            </div>
+        </form>
+        <button th:if="${fixture != null}" class="button secondary" id="print-match-sheet" type="button" hidden>Print / Save PDF</button>
+    </div>
+
+    <article class="sheet-document" aria-labelledby="sheet-title">
+        <header class="sheet-heading">
+            <h1 id="sheet-title">Match sheet</h1>
+            <p class="sheet-fixture"><strong th:text="${teamName}">Team</strong>
+                <span th:if="${!opponent.isEmpty()}"> vs <strong th:text="${opponent}">Opponent</strong></span>
+            </p>
+            <dl class="sheet-meta">
+                <div th:if="${kickoff != null}"><dt>Kickoff</dt>
+                    <dd><time th:datetime="${kickoff}" th:text="${kickoffLabel}"></time></dd>
+                </div>
+                <div th:if="${!venue.isEmpty()}"><dt>Venue</dt><dd th:text="${venue}"></dd></div>
+                <div><dt>Lineup</dt><dd th:text="${lineupName + ' · ' + formation.label}"></dd></div>
+                <div th:if="${fixture != null and fixture.completed}">
+                    <dt>Final score</dt><dd th:text="${fixture.teamGoals + '–' + fixture.opponentGoals}"></dd>
+                </div>
+            </dl>
+        </header>
+        <div class="sheet-layout">
+            <div class="sheet-pitch" aria-hidden="true">
+                <img class="sheet-pitch-image" th:src="@{/soccer-pitch.png}" alt="" width="900" height="1200">
+                <div class="sheet-pitch-grid">
+                    <div class="sheet-pitch-row" th:each="row : ${formation.rows}">
+                        <div class="sheet-position" th:each="slot : ${row}" th:with="player=${starters.get(slot)}">
+                            <strong th:text="${slot}">GK</strong>
+                            <span th:if="${player != null}" th:text="${player}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sheet-roster">
+                <section aria-labelledby="sheet-starters">
+                    <h2 id="sheet-starters">Starting XI</h2>
+                    <dl class="sheet-positions">
+                        <th:block th:each="row : ${formation.rows}">
+                            <div th:each="slot : ${row}" th:with="player=${starters.get(slot)}">
+                                <dt th:text="${slot}">GK</dt>
+                                <dd th:text="${player ?: 'Unassigned'}"></dd>
+                            </div>
+                        </th:block>
+                    </dl>
+                </section>
+                <section aria-labelledby="sheet-substitutes">
+                    <h2 id="sheet-substitutes">Substitutes</h2>
+                    <p th:if="${#lists.isEmpty(substitutes)}">No substitutes selected.</p>
+                    <ul class="sheet-substitutes" th:unless="${#lists.isEmpty(substitutes)}">
+                        <li th:each="player : ${substitutes}" th:text="${player}"></li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </article>
+</main>
+<script th:src="@{/match-sheet.js}" defer></script>
+</body>
+</html>
