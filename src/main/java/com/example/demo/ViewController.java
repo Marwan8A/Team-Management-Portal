@@ -13,8 +13,6 @@ import java.util.List;
 
 @Controller
 public class ViewController {
-    private static final List<String> PLAYER_POSITIONS = List.of("GK", "DEF", "MID", "ATT");
-
     private final SoccerPlayerService soccerPlayerService;
     private final SoccerTeamService soccerTeamService;
 
@@ -52,12 +50,6 @@ public class ViewController {
     public String viewTeams(Model model) { //Views all teams
         model.addAttribute("teams", soccerTeamService.getAllTeams());
         return "teams"; //calls main->resources->templates->teams.html
-    }
-
-    @GetMapping("/teams/view/{id}")
-    public String viewTeam(@PathVariable int id, Model model) { //Views a specific team
-        model.addAttribute("team", soccerTeamService.getTeamById(id));
-        return "team"; // calls main->resources->templates->team.html
     }
 
     @GetMapping("/teams/view/{id}/players/{playerId}/{action:remove|delete}")
@@ -148,7 +140,7 @@ public class ViewController {
         preparePlayerForm(model, editId, currentPosition);
         String position = newplayer.getPosition();
         if (position == null || position.isBlank() ||
-                (!PLAYER_POSITIONS.contains(position) && !position.equals(currentPosition))) {
+                (!SoccerPlayer.POSITIONS.contains(position) && !position.equals(currentPosition))) {
             binding.rejectValue("position", "invalid", "Choose GK, DEF, MID, or ATT.");
         }
         if (editId != null && newplayer.getAge() == null && !binding.hasFieldErrors("age")) {
@@ -176,14 +168,14 @@ public class ViewController {
 
     private void preparePlayerForm(Model model, Integer editId, String currentPosition) {
         model.addAttribute("editId", editId);
-        if (currentPosition != null && !currentPosition.isBlank() && !PLAYER_POSITIONS.contains(currentPosition)) {
+        if (currentPosition != null && !currentPosition.isBlank() && !SoccerPlayer.POSITIONS.contains(currentPosition)) {
             model.addAttribute("legacyPosition", currentPosition);
         }
     }
 
     private String createPlayerForm(Model model) {
         model.addAttribute("allTeams", soccerTeamService.getAllTeams());
-        model.addAttribute("positions", PLAYER_POSITIONS);
+        model.addAttribute("positions", SoccerPlayer.POSITIONS);
         return "create-player";
     }
 

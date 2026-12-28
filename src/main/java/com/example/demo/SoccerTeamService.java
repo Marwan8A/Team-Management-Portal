@@ -70,9 +70,13 @@ public class SoccerTeamService {
     }
 
     void requireEditable(Team team) {
-        if (UNASSIGNED.equals(team.getName())) {
+        if (isUnassigned(team)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "The unassigned roster is managed automatically.");
         }
+    }
+
+    boolean isUnassigned(Team team) {
+        return UNASSIGNED.equals(team.getName());
     }
 
     public Team getUnspecifiedTeam() {

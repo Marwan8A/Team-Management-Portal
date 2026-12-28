@@ -1,46 +1,49 @@
-<!doctype html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{layout :: head('Formation Builder')}"><title>Formation Builder</title></head>
-<body>
-<header th:replace="~{layout :: header('teams')}"></header>
-<main id="main" class="shell formation-builder">
-    <a class="back" th:href="@{/teams/view/{id}(id=${team.id})}">Back to roster</a>
-    <div class="page-heading">
-        <div><h1>Formation builder</h1><p th:text="${team.name}">Team name</p></div>
-    </div>
+<section xmlns:th="http://www.thymeleaf.org" th:fragment="builder"
+         id="formation-builder" class="formation-builder" aria-labelledby="formation-heading">
+    <h2 id="formation-heading">Formation builder</h2>
 
     <p th:if="${saved}" role="status">Lineup saved.</p>
     <p th:if="${error}" role="alert" th:text="${error}"></p>
     <p class="empty" th:if="${#lists.isEmpty(team.players)}">Add players to this team’s roster to fill the lineup.</p>
 
-    <form method="post" id="lineup-form" th:action="@{/teams/view/{id}/formation(id=${team.id})}">
+    <form method="post" id="lineup-form" autocomplete="off"
+          th:action="@{/teams/view/{id}/formation(id=${team.id})} + '#formation-builder'">
         <div class="formation-controls">
             <label for="preset">Formation</label>
-            <select id="preset" aria-controls="formation-pitch" disabled>
+            <select id="preset" name="preset" aria-controls="formation-pitch" disabled>
                 <option th:each="option : ${presets}" th:value="${option.name()}"
                         th:text="${option.label}" th:selected="${option == formation}"></option>
             </select>
         </div>
-        <input type="hidden" name="preset" th:value="${formation.name()}">
         <p class="formation-help">Drag a player onto the pitch, or select a player and then a position.</p>
         <div class="formation-layout">
-            <div id="formation-pitch" class="formation-pitch" role="group" aria-label="Starting lineup">
-                <div class="formation-row" th:each="row : ${formation.rows}">
-                    <div class="formation-position" th:each="position : ${row}">
-                        <button class="formation-slot" type="button" disabled th:attr="data-position=${position}">
-                            <span class="slot-position" th:text="${position}">GK</span>
-                            <span class="slot-player">Unassigned</span>
-                        </button>
-                        <input type="hidden" th:name="${position}" th:value="${assignments.get(position)}">
+            <div class="formation-field">
+                <img class="formation-field-image" th:src="@{/soccer-pitch.png}" alt=""
+                     width="900" height="1200" draggable="false">
+                <div id="formation-pitch" class="formation-pitch" role="group" aria-label="Starting lineup">
+                    <div class="formation-row" th:each="row : ${formation.rows}">
+                        <div class="formation-position" th:each="position : ${row}">
+                            <button class="formation-slot" type="button" disabled th:attr="data-position=${position}">
+                                <span class="slot-position" th:text="${position}">GK</span>
+                                <span class="slot-player">Unassigned</span>
+                            </button>
+                            <input type="hidden" th:name="${position}" th:value="${assignments.get(position)}">
+                        </div>
                     </div>
                 </div>
             </div>
             <section id="formation-available" class="formation-available" aria-labelledby="available-heading">
-                <h2 id="available-heading">Available players</h2>
-                <div class="formation-player-list">
-                    <button class="formation-player" type="button" draggable="true" disabled
-                            th:each="player : ${team.players}" th:attr="data-player=${player.id}"
-                            th:text="${player.firstName + ' ' + player.lastName}"></button>
+                <h3 id="available-heading">Available players</h3>
+                <div class="formation-player-groups" th:unless="${#lists.isEmpty(team.players)}">
+                    <div class="formation-player-group" th:each="group : ${playersByPosition}"
+                         th:unless="${#lists.isEmpty(group.value)}" data-position-group>
+                        <h4 th:text="${group.key}">GK</h4>
+                        <div class="formation-player-list">
+                            <button class="formation-player" type="button" draggable="true" disabled
+                                    th:each="player : ${group.value}" th:attr="data-player=${player.id}"
+                                    th:text="${player.firstName + ' ' + player.lastName}"></button>
+                        </div>
+                    </div>
                 </div>
                 <p id="formation-no-available" hidden>All roster players are in the lineup.</p>
                 <button id="formation-unassign" class="button secondary" type="button" hidden>Return selected player</button>
@@ -62,7 +65,5 @@
         <div class="formation-row" th:each="row : ${option.rows}"
              th:attr="data-positions=${#strings.listJoin(row, ' ')}"></div>
     </template>
-</main>
-<script th:src="@{/formation.js}" defer></script>
-</body>
-</html>
+    <script th:src="@{/formation.js}" defer></script>
+</section>

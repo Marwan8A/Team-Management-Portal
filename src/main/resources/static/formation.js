@@ -11,9 +11,12 @@ const layouts = new Map(Array.from(document.querySelectorAll("template[data-form
     template => [template.dataset.formation, template]));
 const players = new Map(Array.from(available.querySelectorAll("[data-player]"),
     button => [button.dataset.player, button]));
+const playerGroups = available.querySelectorAll("[data-position-group]");
 
 const assignments = new Map(Array.from(pitch.querySelectorAll('input[type="hidden"]'),
     field => [field.name, field.value]).filter(([, id]) => players.has(id)));
+const initialPreset = Array.from(preset.options).find(option => option.defaultSelected).value;
+preset.value = initialPreset;
 
 let selected = null;
 let dragged = null;
@@ -28,6 +31,9 @@ function updateBoard() {
         button.disabled = false;
         button.hidden = assignedPlayers.has(id);
         button.setAttribute("aria-pressed", String(selected === id));
+    }
+    for (const group of playerGroups) {
+        group.hidden = !group.querySelector("[data-player]:not([hidden])");
     }
 
     for (const slot of pitch.querySelectorAll(".formation-slot")) {
@@ -144,7 +150,6 @@ preset.addEventListener("change", () => {
         }
     }
     pitch.replaceChildren(layout);
-    form.elements.namedItem("preset").value = preset.value;
     selected = null;
     updateBoard();
 });

@@ -9,7 +9,6 @@
     <div><h1 th:text="${team.name}">Team</h1><p th:text="${team.name == 'Unspecified' ? 'Players without an assigned team.' : 'Manage your roster and starting lineup.'}"></p></div>
     <div class="actions" th:unless="${team.name == 'Unspecified'}">
         <a class="button secondary" th:href="@{/team/add/{id}(id=${team.id})}">Add player</a>
-        <a class="button" th:href="@{/teams/view/{id}/formation(id=${team.id})}">Build formation</a>
     </div>
 </div>
 <div class="section-heading">
@@ -35,6 +34,9 @@
         </details>
     </li>
 </ul>
+<th:block th:unless="${team.name == 'Unspecified'}">
+    <section th:replace="~{formation :: builder}"></section>
+</th:block>
 </main>
 </body>
 </html>

@@ -21,7 +21,7 @@ Spring connects to `jdbc:postgresql://localhost:5333/soccerdb` by default. The C
 
 - Create a team, open its roster, and add existing players.
 - Create player profiles with or without a team. Unassigned players appear in the `Unspecified` roster.
-- Open **Build formation** from a roster to choose a 4-3-3, 4-4-2, or 3-5-2 and save one lineup per team. You can leave positions empty.
+- Use the formation builder below the team roster to choose a 4-3-3, 4-4-2, or 3-5-2 and save one lineup per team. You can leave positions empty.
 - Use the pencil beside a player on the roster to remove them from the team or permanently delete their record. Removing a player or deleting a team keeps the affected players in the directory as unassigned.
 
 ## REST API
