@@ -128,6 +128,25 @@ dt { color: var(--muted); font-size: 0.9rem; }
 dd { margin: 4px 0 0; font-weight: 650; overflow-wrap: anywhere; }
 .formation-builder { margin-top: 36px; scroll-margin-top: 20px; }
 .formation-builder > h2 { margin-bottom: 16px; }
+.lineup-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.lineup-list a[aria-current] { border-color: var(--green); }
+.lineup-management { margin-bottom: 18px; }
+.lineup-management summary { width: fit-content; color: var(--green); cursor: pointer; }
+.lineup-name-form { display: grid; gap: 8px; margin-top: 10px; }
+.lineup-name-form input { max-width: 320px; }
+.lineup-checks { margin: 0 0 10px; font-size: 0.9rem; }
+.lineup-checks ul { margin: 6px 0 0; padding-left: 20px; color: var(--muted); }
+.formation-sidebar { display: grid; gap: 14px; }
+.directory-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 20px;
+}
+.directory-filters label { display: grid; gap: 5px; }
+.directory-filters input { margin-top: 0; }
+.roster-lineup-status { color: var(--green-dark); font-weight: 650; }
 .formation-layout {
     display: grid;
     grid-template-columns: minmax(0, 550px) minmax(200px, 260px);

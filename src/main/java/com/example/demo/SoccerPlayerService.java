@@ -140,7 +140,7 @@ public class SoccerPlayerService {
 
     private void clearPreviousPosition(SoccerPlayer player) {
         if (player.getTeam() != null) {
-            player.getTeam().removeFromLineup(player.getId());
+            teams.lockForLineupChanges(Math.toIntExact(player.getTeam().getId())).removeFromLineup(player.getId());
         }
     }
 }

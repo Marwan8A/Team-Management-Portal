@@ -19,7 +19,11 @@
     <li class="record record-with-action" th:each="player : ${team.players}">
         <a class="record-profile" th:href="@{/players/view/{id}(id=${player.id})}">
             <span class="record-icon" aria-hidden="true">P</span>
-            <span><strong th:text="${player.firstName + ' ' + player.lastName}"></strong><small th:text="${player.position ?: 'Position unspecified'}"></small></span>
+            <span><strong th:text="${player.firstName + ' ' + player.lastName}"></strong>
+                <small th:text="${player.position ?: 'Position unspecified'}"></small>
+                <small class="roster-lineup-status" th:if="${formation != null}" th:attr="data-roster-player=${player.id}"
+                       th:text="${assignments.containsValue(player.id) ? 'Starting XI' : (bench.contains(player.id) ? 'Bench' : 'Available')}"></small>
+            </span>
         </a>
         <details class="roster-actions">
             <summary th:aria-label="${'Actions for ' + player.firstName + ' ' + player.lastName}" title="Player actions">

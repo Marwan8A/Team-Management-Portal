@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class SoccerTeamService {
@@ -29,21 +28,19 @@ public class SoccerTeamService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Team not found."));
     }
 
+    Team lockForLineupChanges(Integer id) {
+        return teams.findForLineupUpdate(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Team not found."));
+    }
+
     public void insertTeam(Team team) {
         team.setName(validateName(team.getName()));
         teams.save(team);
     }
 
     @Transactional
-    public void saveFormation(Integer teamId, Formation formation, Map<String, Long> assignments) {
-        Team team = getTeamById(teamId);
-        requireEditable(team);
-        team.setLineup(formation, assignments);
-    }
-
-    @Transactional
     public void removeTeam(Integer id) {
-        Team team = getTeamById(id);
+        Team team = lockForLineupChanges(id);
         requireEditable(team);
         Team unassigned = getUnspecifiedTeam();
         players.findByTeamId(id).forEach(player -> player.setTeam(unassigned));

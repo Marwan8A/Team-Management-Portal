@@ -26,6 +26,10 @@ public class Team {
     @Column(length = 300)
     private String lineupAssignments;
 
+    @OneToMany(mappedBy = "team", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id")
+    private List<Lineup> lineups = new ArrayList<>();
+
     @OneToMany(mappedBy = "team", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JsonManagedReference
     private List<SoccerPlayer> players = new ArrayList<>();
@@ -60,10 +64,15 @@ public class Team {
     }
 
     void removeFromLineup(Long playerId) {
+        lineups.forEach(lineup -> lineup.removePlayer(playerId));
         Map<String, Long> assignments = savedAssignments();
         if (assignments.values().removeIf(playerId::equals)) {
             setLineup(savedFormation(), assignments);
         }
+    }
+
+    List<Lineup> lineups() {
+        return lineups;
     }
 
     public List<SoccerPlayer> getPlayers() {

@@ -8,12 +8,37 @@
     <div><h1>Players</h1><p>Browse profiles and manage your player directory.</p></div>
     <a class="button" th:href="@{/players/create}">Create new player</a>
 </div>
-<p class="empty" th:if="${#lists.isEmpty(players)}">No players yet. Create a player to get started.</p>
+<form class="directory-filters" method="get" th:action="@{/players/view}">
+    <label>Search by name<input type="search" name="q" th:value="${q}"></label>
+    <label>Position
+        <select name="position">
+            <option value="">All positions</option>
+            <option th:each="option : ${positions}" th:value="${option}" th:text="${option}"
+                    th:selected="${option == position}"></option>
+        </select>
+    </label>
+    <label>Team
+        <select name="teamId">
+            <option value="">All teams</option>
+            <option th:each="team : ${allTeams}" th:value="${team.id}"
+                    th:text="${team.name == 'Unspecified' ? 'Unassigned' : team.name}"
+                    th:selected="${team.id == teamId}"></option>
+        </select>
+    </label>
+    <div class="actions">
+        <button type="submit">Filter</button>
+        <a class="button secondary" th:if="${filtered}" th:href="@{/players/view}">Clear</a>
+    </div>
+</form>
+<p class="empty" th:if="${#lists.isEmpty(players)}"
+   th:text="${filtered ? 'No players match these filters.' : 'No players yet. Create a player to get started.'}"></p>
 <ul class="records" th:unless="${#lists.isEmpty(players)}">
     <li class="record record-with-action" th:each="player : ${players}">
         <a class="record-profile" th:href="@{/players/view/{id}(id=${player.id})}">
             <span class="record-icon" aria-hidden="true">P</span>
-            <span><strong th:text="${player.firstName + ' ' + player.lastName}"></strong><small th:text="${player.position ?: 'Position unspecified'}"></small></span>
+            <span><strong th:text="${player.firstName + ' ' + player.lastName}"></strong>
+                <small th:text="${(player.position ?: 'Position unspecified') + ' · ' +
+                        (player.team == null or player.team.name == 'Unspecified' ? 'Unassigned' : player.team.name)}"></small></span>
         </a>
         <div class="actions record-actions">
             <a class="button secondary" th:href="@{/players/view/{id}/edit(id=${player.id})}"

@@ -1,6 +1,26 @@
 <section xmlns:th="http://www.thymeleaf.org" th:fragment="builder"
          id="formation-builder" class="formation-builder" aria-labelledby="formation-heading">
     <h2 id="formation-heading">Formation builder</h2>
+    <nav class="lineup-list" aria-label="Saved lineups">
+        <a class="button secondary" th:each="lineup : ${lineups}" th:text="${lineup.name}"
+           th:href="(${lineup.id == null} ? @{/teams/view/{id}(id=${team.id})} : @{/teams/view/{id}(id=${team.id},lineup=${lineup.id})}) + '#formation-builder'"
+           th:attr="aria-current=${lineup.id == selectedLineup.id ? 'page' : null}"></a>
+    </nav>
+    <details class="lineup-management">
+        <summary>Manage lineups</summary>
+        <form method="post" class="lineup-name-form" th:action="@{/teams/view/{id}/lineups/create(id=${team.id})}">
+            <input type="hidden" name="lineup" th:value="${selectedLineup.id}">
+            <label for="lineup-name">Lineup name</label>
+            <input id="lineup-name" name="name" required maxlength="80">
+            <div class="actions">
+                <button type="submit">Create blank lineup</button>
+                <button class="button secondary" type="submit"
+                        th:formaction="@{/teams/view/{id}/lineups/duplicate(id=${team.id})}">Duplicate saved lineup</button>
+                <button class="button secondary" type="submit"
+                        th:formaction="@{/teams/view/{id}/lineups/rename(id=${team.id})}">Rename current lineup</button>
+            </div>
+        </form>
+    </details>
 
     <p th:if="${saved}" role="status">Lineup saved.</p>
     <p th:if="${error}" role="alert" th:text="${error}"></p>
@@ -8,12 +28,18 @@
 
     <form method="post" id="lineup-form" autocomplete="off"
           th:action="@{/teams/view/{id}/formation(id=${team.id})} + '#formation-builder'">
+        <input type="hidden" name="lineup" th:value="${selectedLineup.id}">
+        <input id="lineup-bench" type="hidden" name="bench" th:value="${#strings.setJoin(bench, ',')}">
         <div class="formation-controls">
             <label for="preset">Formation</label>
             <select id="preset" name="preset" aria-controls="formation-pitch" disabled>
                 <option th:each="option : ${presets}" th:value="${option.name()}"
                         th:text="${option.label}" th:selected="${option == formation}"></option>
             </select>
+        </div>
+        <div class="lineup-checks">
+            <p id="lineup-count"></p>
+            <ul id="lineup-warnings" hidden></ul>
         </div>
         <p class="formation-help">Drag a player onto the pitch, or select a player and then a position.</p>
         <div class="formation-layout">
@@ -32,22 +58,34 @@
                     </div>
                 </div>
             </div>
-            <section id="formation-available" class="formation-available" aria-labelledby="available-heading">
-                <h3 id="available-heading">Available players</h3>
-                <div class="formation-player-groups" th:unless="${#lists.isEmpty(team.players)}">
-                    <div class="formation-player-group" th:each="group : ${playersByPosition}"
-                         th:unless="${#lists.isEmpty(group.value)}" data-position-group>
-                        <h4 th:text="${group.key}">GK</h4>
-                        <div class="formation-player-list">
-                            <button class="formation-player" type="button" draggable="true" disabled
-                                    th:each="player : ${group.value}" th:attr="data-player=${player.id}"
-                                    th:text="${player.firstName + ' ' + player.lastName}"></button>
+            <div class="formation-sidebar">
+                <section id="formation-available" class="formation-available" aria-labelledby="available-heading">
+                    <h3 id="available-heading">Available players</h3>
+                    <div class="formation-player-groups" th:unless="${#lists.isEmpty(team.players)}">
+                        <div class="formation-player-group" th:each="group : ${playersByPosition}"
+                             th:unless="${#lists.isEmpty(group.value)}" data-position-group>
+                            <h4 th:text="${group.key}">GK</h4>
+                            <div class="formation-player-list">
+                                <button class="formation-player" type="button" draggable="true" disabled
+                                        th:each="player : ${group.value}" th:attr="data-player=${player.id},data-role=${group.key}"
+                                        th:text="${player.firstName + ' ' + player.lastName}"></button>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <p id="formation-no-available" hidden>All roster players are in the lineup.</p>
-                <button id="formation-unassign" class="button secondary" type="button" hidden>Return selected player</button>
-            </section>
+                    <p id="formation-no-available" hidden>All roster players are starting or on the bench.</p>
+                    <button id="formation-unassign" class="button secondary" type="button" hidden>Return selected player</button>
+                </section>
+                <section id="formation-bench" class="formation-available" aria-labelledby="bench-heading">
+                    <h3 id="bench-heading">Substitutes bench</h3>
+                    <p id="formation-empty-bench">Drag players here to add them as substitutes.</p>
+                    <div class="formation-player-list">
+                        <button class="formation-player" type="button" draggable="true" hidden
+                                th:each="player : ${team.players}" th:attr="data-player=${player.id}"
+                                th:text="${player.firstName + ' ' + player.lastName}"></button>
+                    </div>
+                    <button id="formation-add-bench" class="button secondary" type="button" hidden>Add selected to bench</button>
+                </section>
+            </div>
         </div>
         <div id="formation-feedback" class="formation-feedback" aria-live="polite"></div>
         <button type="submit" disabled id="formation-save">Save lineup</button>

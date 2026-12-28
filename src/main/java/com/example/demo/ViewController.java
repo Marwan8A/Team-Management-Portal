@@ -9,7 +9,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
 @Controller
 public class ViewController {
@@ -41,9 +44,30 @@ public class ViewController {
     }
 
     @GetMapping("/players/view")
-    public String viewPlayers(Model model) { //Views all players
-        model.addAttribute("players", soccerPlayerService.getAllSoccerPlayers());
-        return "players"; //calls main->resources->templates->players.html
+    public String viewPlayers(@RequestParam(defaultValue = "") String q,
+                              @RequestParam(defaultValue = "") String position,
+                              @RequestParam(required = false) Long teamId, Model model) {
+        String query = q.strip().toLowerCase(Locale.ROOT);
+        List<SoccerPlayer> allPlayers = soccerPlayerService.getAllSoccerPlayers();
+        Long unassignedId = soccerTeamService.getUnspecifiedTeam().getId();
+        List<SoccerPlayer> players = allPlayers.stream()
+                .filter(player -> (Objects.toString(player.getFirstName(), "") + " " + Objects.toString(player.getLastName(), ""))
+                        .toLowerCase(Locale.ROOT).contains(query))
+                .filter(player -> position.isEmpty() || position.equals(player.getPosition()))
+                .filter(player -> teamId == null || teamId.equals(
+                        player.getTeam() == null ? unassignedId : player.getTeam().getId()))
+                .toList();
+        var positions = new LinkedHashSet<>(SoccerPlayer.POSITIONS);
+        allPlayers.stream().map(SoccerPlayer::getPosition).filter(Objects::nonNull)
+                .filter(value -> !value.isBlank()).sorted().forEach(positions::add);
+        model.addAttribute("players", players);
+        model.addAttribute("q", q);
+        model.addAttribute("position", position);
+        model.addAttribute("teamId", teamId);
+        model.addAttribute("positions", positions);
+        model.addAttribute("allTeams", soccerTeamService.getAllTeams());
+        model.addAttribute("filtered", !query.isEmpty() || !position.isEmpty() || teamId != null);
+        return "players";
     }
 
     @GetMapping("/teams/view")
